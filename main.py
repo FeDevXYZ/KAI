@@ -2,11 +2,13 @@
 # Voice assistant for PCs
 
 # IMPORTS
-import keyboard
-import pyfiglet
-import time
-import skills
-import os
+import keyboard # Hotkeys
+import pyfiglet # Text art
+import time     # Wait funs
+import skills   # Real behavior
+import os       # User id
+import sys      # System vars
+import termios  # Flush buffer
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -46,14 +48,15 @@ def called():
     print(bcolors.WARNING+"Good {morning/afternoon/evening}. This is our first time talking together. May I know your name?")
     print(bcolors.TIP+"💡 Change this later in settings")
     time.sleep(0.5)
+    termios.tcflush(sys.stdin, termios.TCIFLUSH)
     name = str(input(bcolors.ENDC+"You can call me: "))
     time.sleep(0.8)
     print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
-
-  prompt = input("") # User sends here the intent
+  termios.tcflush(sys.stdin, termios.TCIFLUSH)
+  prompt = input("").replace("▒@sk", "").strip() # User sends here the intent
   skills.actionChooser(prompt)
 
 if __name__ == "__main__":
-  keyboard.add_hotkey('windows+k', called)     # COMMENTED for testing purposes
-  keyboard.add_hotkey('windows+c', bcolors_test)
+  keyboard.add_hotkey('windows+k', called, suppress=True)
+  keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
   keyboard.wait('esc')
