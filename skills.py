@@ -1,4 +1,6 @@
 # Functions and vars
+from email import header
+
 from main import bcolors, user
 import subprocess
 # Data
@@ -8,13 +10,23 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
+sentences = []
+intents = []
 
+# Get data and fit model
 def modelInit():
   model = Pipeline([
     ("tfidf", TfidfVectorizer()),
     ("classifier", LogisticRegression())
   ])
-  model.fit(sentences, intent)
+  with open("data.csv", "r") as file:
+    reader = csv.DictReader(file)
+    for row in reader:
+      sentences.append(row["sentence"])
+      intents.append(row["intents"])
+
+  model.fit(sentences, intents)
+
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   print(f"\n{bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
