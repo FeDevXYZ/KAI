@@ -1,3 +1,82 @@
 sentence,intent
-open,open_app
-close,close_app
+open the application,open_app
+open the app,open_app
+launch the application,open_app
+launch the app,open_app
+start the application,open_app
+start the app,open_app
+run the application,open_app
+run the app,open_app
+I want to open an application,open_app
+I want to open an app,open_app
+please open the application,open_app
+please launch the app,open_app
+can you open the app,open_app
+could you launch the application,open_app
+start up the application,open_app
+start up the app,open_app
+execute the application,open_app
+execute the app,open_app
+open a program,open_app
+launch a program,open_app
+start a program,open_app
+run a program,open_app
+I need to open a program,open_app
+I need you to launch an app,open_app
+would you open the application,open_app
+please start the program,open_app
+get the application running,open_app
+get the app running,open_app
+I want to start a program,open_app
+open this program,open_app
+launch this program,open_app
+start this application,open_app
+run this application,open_app
+bring up the application,open_app
+bring up the app,open_app
+can you start the program,open_app
+please run the application,open_app
+I need this app opened,open_app
+open an installed application,open_app
+launch an installed program,open_app
+start the requested app,open_app
+close the application,close_app
+close the app,close_app
+quit the application,close_app
+quit the app,close_app
+exit the application,close_app
+exit the app,close_app
+stop the application,close_app
+stop the app,close_app
+shut down the application,close_app
+shut down the app,close_app
+I want to close an application,close_app
+I want to close an app,close_app
+please close the application,close_app
+please quit the app,close_app
+can you close the app,close_app
+could you exit the application,close_app
+terminate the application,close_app
+terminate the app,close_app
+end the application,close_app
+end the app,close_app
+close a program,close_app
+quit a program,close_app
+exit a program,close_app
+stop a program,close_app
+I need to close a program,close_app
+I need you to quit an app,close_app
+would you close the application,close_app
+please stop the program,close_app
+shut this application down,close_app
+shut this app down,close_app
+close this program,close_app
+quit this program,close_app
+exit this program,close_app
+stop this application,close_app
+stop this program,close_app
+end this process,close_app
+I need this app closed,close_app
+close the running application,close_app
+quit the running program,close_app
+terminate the running app,close_app
