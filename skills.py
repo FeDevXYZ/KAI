@@ -38,13 +38,26 @@ def actionChooser(prompt):
 
   print(f"\nDEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]:
-    if appSkill(prompt):
+    if appSkill(prompt, ml_prediction):
       return
   # will add elif for every other skill
 
 
 # SKILLS Behaviors
-def appSkill(intent):
+def appSkill(intent, prediction):
+  # INSERT CODE FOR APP PARSER
+  app = ""
+
+  if prediction == ["open_app"]:
+    if openApplication(app):
+      return True
+    return False
+  elif prediction == ["close_app"]:
+    if closeApplication(app):
+      return True
+    return False
+  raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}")
+
   # OLD CODE - Based on keywords in prompt
   # kw_application_open = [
   #   "Open", "Launch", "Start", "Run", "Execute", "Boot", "Fire", "Load", "Bring up"
