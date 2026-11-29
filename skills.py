@@ -12,9 +12,11 @@ from sklearn.pipeline import Pipeline
 
 sentences = []
 intents = []
+model = ""
 
 # Get data and fit model
 def modelInit():
+  global model
   model = Pipeline([
     ("tfidf", TfidfVectorizer()),
     ("classifier", LogisticRegression())
@@ -23,12 +25,16 @@ def modelInit():
     reader = csv.DictReader(file)
     for row in reader:
       sentences.append(row["sentence"])
-      intents.append(row["intents"])
+      intents.append(row["intent"])
 
   model.fit(sentences, intents)
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
+  ml_prediction = model.predict([prompt])
+  ml_confidence = round(model.predict_proba([prompt]).max(), 2)
+  print(f"The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
+
   print(f"\n{bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if appSkill(prompt):
     return

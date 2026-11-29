@@ -57,6 +57,9 @@ def called():
   skills.actionChooser(prompt)
 
 if __name__ == "__main__":
+  skills.modelInit()
+  print("Initiating ML model...")
+
   keyboard.add_hotkey('windows+k', called, suppress=True)
   keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
   keyboard.wait('esc')
