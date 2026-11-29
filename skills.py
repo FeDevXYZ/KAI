@@ -51,7 +51,8 @@ def init_appSkill():
 def appSkill(intent, prediction):
   executable = None
   for a in apps:
-    if a["app"].lower() in intent.lower() or a["alias"].lower() in intent.lower():
+    aliases = a["alias"].lower().split(",")
+    if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
       executable = a["executable"]
       break
   if executable is None:
