@@ -29,43 +29,47 @@ def modelInit():
 
   model.fit(sentences, intents)
 
+
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   ml_prediction = model.predict([prompt])
   ml_confidence = round(model.predict_proba([prompt]).max(), 2)
-  print(f"The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
+  print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
 
-  print(f"\n{bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
-  if appSkill(prompt):
-    return
+  print(f"\nDEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
+  if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]:
+    if appSkill(prompt):
+      return
   # will add elif for every other skill
+
 
 # SKILLS Behaviors
 def appSkill(intent):
-  kw_application_open = [
-    "Open", "Launch", "Start", "Run", "Execute", "Boot", "Fire", "Load", "Bring up"
-  ]
-  kw_application_close = [
-    "Close", "Eliminate", "Kill", "Remove", "Stop", "Terminate", "Quit"
-  ]
-  for p in kw_application_open:
-    if p.lower() in intent.lower().strip():
-      app = intent.replace(p.lower(), '').strip()
-      print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called. Call type: {bcolors.WARNING}OPEN{bcolors.ENDC}")
-      print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
-      if openApplication(app):
-        return True
-      else:
-        return False
-  for p in kw_application_close:
-    if p.lower() in intent.lower().strip():
-      app = intent.replace(p.lower(), '').strip()
-      print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called.  Call type: {bcolors.WARNING}CLOSE{bcolors.ENDC}")
-      print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
-      if closeApplication(app):
-        return True
-      else:
-        return False
+  # OLD CODE - Based on keywords in prompt
+  # kw_application_open = [
+  #   "Open", "Launch", "Start", "Run", "Execute", "Boot", "Fire", "Load", "Bring up"
+  # ]
+  # kw_application_close = [
+  #   "Close", "Eliminate", "Kill", "Remove", "Stop", "Terminate", "Quit"
+  # ]
+  # for p in kw_application_open:
+  #   if p.lower() in intent.lower().strip():
+  #     app = intent.replace(p.lower(), '').strip()
+  #     print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called. Call type: {bcolors.WARNING}OPEN{bcolors.ENDC}")
+  #     print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
+  #     if openApplication(app):
+  #       return True
+  #     else:
+  #       return False
+  # for p in kw_application_close:
+  #   if p.lower() in intent.lower().strip():
+  #     app = intent.replace(p.lower(), '').strip()
+  #     print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called.  Call type: {bcolors.WARNING}CLOSE{bcolors.ENDC}")
+  #     print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
+  #     if closeApplication(app):
+  #       return True
+  #     else:
+  #       return False
   return False
 
 def openApplication(app):
