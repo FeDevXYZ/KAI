@@ -1,6 +1,4 @@
 # Functions and vars
-from email import header
-
 from main import bcolors, user
 import subprocess
 # Data
@@ -83,7 +81,6 @@ def appSkill(intent, prediction):
   #       return True
   #     else:
   #       return False
-  return False
 
 def openApplication(app):
   try:
