@@ -42,6 +42,14 @@ def openApplication(app):
     subprocess.Popen(["sudo", "-u", user, app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
     return True
-  except FileNotFoundError:
+  except Exception:
+    print(f"{bcolors.WARNING}App not found.{bcolors.ENDC}")
+    return False
+def closeApplication(app):
+  try:
+    subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
+    return True
+  except Exception:
     print(f"{bcolors.WARNING}App not found.{bcolors.ENDC}")
     return False
