@@ -13,13 +13,24 @@ def appSkill(intent):
   kw_application_open = [
     "Open", "Launch", "Start", "Run", "Execute", "Boot", "Fire", "Load", "Bring up"
   ]
-
+  kw_application_close = [
+    "Close", "Eliminate", "Kill", "Remove", "Stop", "Terminate", "Quit"
+  ]
   for p in kw_application_open:
     if p.lower() in intent.lower().strip():
       app = intent.replace(p.lower(), '').strip()
-      print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called.")
+      print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called. Call type: {bcolors.WARNING}OPEN{bcolors.ENDC}")
       print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
       if openApplication(app):
+        return True
+      else:
+        return False
+  for p in kw_application_close:
+    if p.lower() in intent.lower().strip():
+      app = intent.replace(p.lower(), '').strip()
+      print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called.  Call type: {bcolors.WARNING}CLOSE{bcolors.ENDC}")
+      print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
+      if closeApplication(app):
         return True
       else:
         return False
