@@ -42,16 +42,26 @@ def actionChooser(prompt):
 
 
 # SKILLS Behaviors
+apps = []
+def init_appSkill():
+  with open("app.csv", "r") as file:
+    reader = csv.DictReader(file)
+    for row in reader:
+      apps.append({"app": row['app'], "alias": row["alias"], "executable": row["executable"]})
 def appSkill(intent, prediction):
-  # INSERT CODE FOR APP PARSER
-  app = ""
-
+  executable = None
+  for a in apps:
+    if a["app"].lower() in intent.lower() or a["alias"].lower() in intent.lower():
+      executable = a["executable"]
+      break
+  if executable is None:
+    return False
   if prediction == ["open_app"]:
-    if openApplication(app):
+    if openApplication(executable):
       return True
     return False
   elif prediction == ["close_app"]:
-    if closeApplication(app):
+    if closeApplication(executable):
       return True
     return False
   raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}")
