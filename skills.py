@@ -1,6 +1,20 @@
+# Functions and vars
 from main import bcolors, user
 import subprocess
+# Data
+import csv
+# Machine Learning
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
 
+
+def modelInit():
+  model = Pipeline([
+    ("tfidf", TfidfVectorizer()),
+    ("classifier", LogisticRegression())
+  ])
+  model.fit(sentences, intent)
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   print(f"\n{bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
@@ -35,7 +49,6 @@ def appSkill(intent):
       else:
         return False
   return False
-
 
 def openApplication(app):
   try:
