@@ -9,6 +9,7 @@ import skills   # Real behavior
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
+import datetime # What time is it?
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -44,8 +45,18 @@ def called():
 
   print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
 
+  # Should KAI use Good morning, afternoon, or evening?
+  formula = ""
+  hour = int(datetime.datetime.now().strftime("%H"))
+  if 13 > hour >= 6:
+    formula = "morning"
+  elif 18 > hour >= 13:
+    formula = "afternoon"
+  elif 24 > hour >= 18:
+    formula = "evening"
+
   if name is None: # First meet
-    print(bcolors.WARNING+"Good {morning/afternoon/evening}. This is our first time talking together. May I know your name?")
+    print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
     print(bcolors.TIP+"💡 Change this later in settings")
     time.sleep(0.5)
     termios.tcflush(sys.stdin, termios.TCIFLUSH)
