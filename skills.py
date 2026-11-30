@@ -3,6 +3,7 @@ from main import bcolors, user
 import subprocess
 # Data
 import csv
+import shutil
 # Machine Learning
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -36,8 +37,12 @@ def actionChooser(prompt):
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]:
-    if appSkill(prompt, ml_prediction):
+    outcome = appSkill(prompt, ml_prediction)
+    if outcome == True:
       return
+    elif outcome == "missing APP":
+      print(f"DEBUG ! {bcolors.WARNING}The code has found no APP slot.{bcolors.WARNING}")
+      # Add code for slot solicitation
   # will add elif for every other skill
 
 
@@ -58,7 +63,7 @@ def appSkill(intent, prediction):
       executable = a["executable"]
       break
   if executable is None:
-    return False
+    return "missing APP"
   # Choose sub-function
   if prediction == ["open_app"]:
     if openApplication(executable):
@@ -98,19 +103,18 @@ def appSkill(intent, prediction):
 
 # Subfunction of appSkill - Opens passed app
 def openApplication(app):
-  try:
-    subprocess.Popen(["sudo", "-u", user, app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
-    return True
-  except Exception:
-    print(f"{bcolors.WARNING}App not found.{bcolors.ENDC}")
+  if shutil.which(app) is None:
+    print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
+  subprocess.Popen(["sudo", "-u", user, app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
+  return True
 # Subfunction of appSkill - Closes passed app
 def closeApplication(app):
-  try:
-    subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
-    return True
-  except Exception:
-    print(f"{bcolors.WARNING}App not found.{bcolors.ENDC}")
+  if shutil.which(app) is None:
+    print(
+      f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
+  subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
+  return True
