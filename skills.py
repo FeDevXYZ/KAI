@@ -67,9 +67,9 @@ def appSkill(intent, prediction):
   executable = None
   # Finds apps/aliases names in the prompt, and saves in 'executable' var
   for a in apps:
-    aliases = a["alias"].lower().split(",")
+    aliases = [x.strip() for x in a["alias"].lower().split(",") if x.strip()]
     if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
-      executable = a["executable"]
+      executable = a["executable"].split()[0]
       break
   if executable is None:
     return "missing APP"
