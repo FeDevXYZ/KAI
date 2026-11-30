@@ -4,6 +4,8 @@ import subprocess
 # Data
 import csv
 import shutil
+from glob import glob
+from xdg.DesktopEntry import DesktopEntry
 # Machine Learning
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -48,6 +50,13 @@ def actionChooser(prompt):
 
 # SKILLS Behaviors
 apps = []
+def indexApps():
+  with open("app.csv", "w", newline="") as file:
+    w = csv.writer(file)
+    w.writerow(["app", "alias", "executable"])
+    for path in glob("/usr/share/applications/*.desktop"):
+      e = DesktopEntry(path)
+      w.writerow([e.getName(), e.getGenericName(), e.getExec])
 def init_appSkill():
   # App parser init - Saves app/aliases names contained in app.csv in memory
   with open("app.csv", "r") as file:
