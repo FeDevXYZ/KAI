@@ -34,8 +34,7 @@ def actionChooser(prompt):
   ml_prediction = model.predict([prompt])
   ml_confidence = round(model.predict_proba([prompt]).max(), 2)
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
-
-  print(f"\nDEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
+  print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]:
     if appSkill(prompt, ml_prediction):
       return
@@ -45,12 +44,14 @@ def actionChooser(prompt):
 # SKILLS Behaviors
 apps = []
 def init_appSkill():
+  # App parser init - Saves app/aliases names contained in app.csv in memory
   with open("app.csv", "r") as file:
     reader = csv.DictReader(file)
     for row in reader:
       apps.append({"app": row['app'], "alias": row["alias"], "executable": row["executable"]})
 def appSkill(intent, prediction):
   executable = None
+  # Finds apps/aliases names in the prompt, and saves in 'executable' var
   for a in apps:
     aliases = a["alias"].lower().split(",")
     if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
@@ -58,6 +59,7 @@ def appSkill(intent, prediction):
       break
   if executable is None:
     return False
+  # Choose sub-function
   if prediction == ["open_app"]:
     if openApplication(executable):
       return True
@@ -94,6 +96,7 @@ def appSkill(intent, prediction):
   #     else:
   #       return False
 
+# Subfunction of appSkill - Opens passed app
 def openApplication(app):
   try:
     subprocess.Popen(["sudo", "-u", user, app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -102,6 +105,7 @@ def openApplication(app):
   except Exception:
     print(f"{bcolors.WARNING}App not found.{bcolors.ENDC}")
     return False
+# Subfunction of appSkill - Closes passed app
 def closeApplication(app):
   try:
     subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
