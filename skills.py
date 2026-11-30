@@ -26,7 +26,8 @@ def modelInit():
       intents.append(row["intent"])
 
   model.fit(sentences, intents)
-
+def skillsInit():
+  init_appSkill()
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
