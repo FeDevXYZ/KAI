@@ -68,13 +68,13 @@ def called():
   skills.actionChooser(prompt)
 
 if __name__ == "__main__":
-  print("Initiating skills...")
-  skills.skillsInit()
-  print("Skills initialization done.")
-  time.sleep(0.4)
   print("Indexing apps...")
   skills.indexApps()
   print("App indexing done")
+  time.sleep(0.4)
+  print("Initiating skills...")
+  skills.skillsInit()
+  print("Skills initialization done.")
   time.sleep(0.4)
   print("Initiating ML model...")
   skills.modelInit()
