@@ -56,7 +56,8 @@ def indexApps():
     w.writerow(["app", "alias", "executable"])
     for path in glob("/usr/share/applications/*.desktop"):
       e = DesktopEntry(path)
-      w.writerow([e.getName(), e.getGenericName(), e.getExec()])
+      if e.getType() == "Application" or not e.getNoDisplay() or not e.getHidden():
+        w.writerow([e.getName(), e.getGenericName(), e.getExec()])
 def init_appSkill():
   # App parser init - Saves app/aliases names contained in app.csv in memory
   with open("app.csv", "r") as file:
