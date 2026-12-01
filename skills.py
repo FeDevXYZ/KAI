@@ -1,5 +1,5 @@
 # Functions and vars
-from main import bcolors, user
+from main import bcolors, user, time
 import subprocess
 # Data
 import csv
@@ -81,7 +81,11 @@ def appSkill(intent, prediction):
     for i in range(len(words)-n+1):
       chunks.append(" ".join(words[i:i+n]))
   # Find best correspondence
-  best_score = 0
+  scores = [
+    {"name": None, "score": 0},
+    {"name": None, "score": 0},
+    {"name": None, "score": 0}
+  ]
   best_exec = None
   for a in apps:
     names = [a["app"].lower()]
@@ -91,11 +95,23 @@ def appSkill(intent, prediction):
     for name in names:
       for chunk in chunks:
         score = fuzz.ratio(name, chunk)
-        if score > best_score:
-          best_score = score
-          best_exec = a["executable"].split()[0]
+        # print(f"DEBUG ! Code found a fuzz score of {score} with {a["app"]}")
+        if score > scores[0]["score"]:
+          scores.insert(0, {"name": a["app"], "score": score})
+        elif score > scores[1]["score"]:
+          scores.insert(1, {"name": a["app"], "score": score})
+        elif score > scores[2]["score"]:
+          scores.insert(2, {"name": a["app"], "score": score})
+        if len(scores) == 3:
+          scores.pop(3)
+  for a in apps:
+    if scores[0]["name"] == a["app"]:
+      best_exec = a["executable"]
   # Choose if score is enough
-  if best_score >= 80:
+  if scores[0]["score"] > 80 and (scores[0]["score"]-scores[1]["score"]) < 10:
+    # Insert code to ask what app to open
+    print(f"DEBUG ! {bcolors.TIP} Code will ask what app to open between {scores[0]["name"]} and {scores[1]["name"]}") # Just to make interpreter happy
+  if scores[0]["score"] >= 80:
     executable = best_exec
   if executable is None:
     return "missing APP"
