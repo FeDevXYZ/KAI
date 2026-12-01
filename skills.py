@@ -86,12 +86,14 @@ def appSkill(intent, prediction):
   for a in apps:
     names = [a["app"].lower()]
     for x in a["alias"].lower().split(","):
-      for name in names:
-        for chunk in chunks:
-          score = fuzz.ratio(name, chunk)
-          if score > best_score:
-            best_score = score
-            best_exec = a["executable"].split()[0]
+      if x.strip():
+        names.append(x.strip())
+    for name in names:
+      for chunk in chunks:
+        score = fuzz.ratio(name, chunk)
+        if score > best_score:
+          best_score = score
+          best_exec = a["executable"].split()[0]
   # Choose if score is enough
   if best_score >= 80:
     executable = best_exec
