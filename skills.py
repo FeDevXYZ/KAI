@@ -6,10 +6,11 @@ import csv
 import shutil
 from glob import glob
 from xdg.DesktopEntry import DesktopEntry
-# Machine Learning
+# Machine Learning and comparisons
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from thefuzz import fuzz
 
 sentences = []
 intents = []
@@ -67,11 +68,33 @@ def init_appSkill():
 def appSkill(intent, prediction):
   executable = None
   # Finds apps/aliases names in the prompt, and saves in 'executable' var
+  #for a in apps:
+  #  aliases = [x.strip() for x in a["alias"].lower().split(",") if x.strip()]
+  #  if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
+  #    executable = a["executable"].split()[0]
+  #    break
+
+  # Split prompt in chunks
+  words = intent.lower().split()
+  chunks = []
+  for n in (1,2,3):
+    for i in range(len(words)-n+1):
+      chunks.append(" ".join(words[i:i+n]))
+  # Find best correspondence
+  best_score = 0
+  best_exec = None
   for a in apps:
-    aliases = [x.strip() for x in a["alias"].lower().split(",") if x.strip()]
-    if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
-      executable = a["executable"].split()[0]
-      break
+    names = [a["app"].lower()]
+    for x in a["alias"].lower().split(","):
+      for name in names:
+        for chunk in chunks:
+          score = fuzz.ratio(name, chunk)
+          if score > best_score:
+            best_score = score
+            best_exec = a["executable"].split()[0]
+  # Choose if score is enough
+  if best_score >= 80:
+    executable = best_exec
   if executable is None:
     return "missing APP"
   # Choose sub-function
