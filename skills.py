@@ -82,9 +82,9 @@ def appSkill(intent, prediction):
       chunks.append(" ".join(words[i:i+n]))
   # Find best correspondence
   scores = [
-    {"name": None, "score": 0},
-    {"name": None, "score": 0},
-    {"name": None, "score": 0}
+    {"name": None, "score": 0, "exec": None},
+    {"name": None, "score": 0, "exec": None},
+    {"name": None, "score": 0, "exec": None}
   ]
   best_exec = None
   for a in apps:
@@ -97,18 +97,28 @@ def appSkill(intent, prediction):
         score = fuzz.ratio(name, chunk)
         # print(f"DEBUG ! Code found a fuzz score of {score} with {a["app"]}")
         if score > scores[0]["score"]:
-          scores.insert(0, {"name": a["app"], "score": score})
+          found = False
+          c = len(scores)
+          xc = 1
+          for x in scores:
+            if a["executable"] == x["exec"]:
+              found = True
+              x["score"] = score
+              print(f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+            if found == False and xc == c:
+              scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
+            xc = xc+1
         elif score > scores[1]["score"]:
-          scores.insert(1, {"name": a["app"], "score": score})
+          scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
         elif score > scores[2]["score"]:
-          scores.insert(2, {"name": a["app"], "score": score})
-        if len(scores) == 3:
-          scores.pop(3)
+          scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
+        if len(scores) > 3:
+          scores.pop()
   for a in apps:
     if scores[0]["name"] == a["app"]:
-      best_exec = a["executable"]
+      best_exec = scores[0]["exec"].split()[0]
   # Choose if score is enough
-  if scores[0]["score"] > 80 and (scores[0]["score"]-scores[1]["score"]) < 10:
+  if scores[0]["score"] >= 80 and (scores[0]["score"]-scores[1]["score"]) < 10:
     # Insert code to ask what app to open
     print(f"DEBUG ! {bcolors.TIP} Code will ask what app to open between {scores[0]["name"]} and {scores[1]["name"]}") # Just to make interpreter happy
   if scores[0]["score"] >= 80:
