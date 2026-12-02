@@ -1,5 +1,5 @@
 # Functions and vars
-from main import bcolors, user, time
+from main import bcolors, user
 import subprocess
 # Data
 import csv
@@ -82,9 +82,9 @@ def appSkill(intent, prediction):
       chunks.append(" ".join(words[i:i+n]))
   # Find best correspondence
   scores = [
-    {"name": None, "score": 0, "exec": None},
-    {"name": None, "score": 0, "exec": None},
-    {"name": None, "score": 0, "exec": None}
+    {"name": "", "score": 0, "exec": ""},
+    {"name": "", "score": 0, "exec": ""},
+    {"name": "", "score": 0, "exec": ""}
   ]
   best_exec = None
   for a in apps:
@@ -109,9 +109,31 @@ def appSkill(intent, prediction):
               scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc+1
         elif score > scores[1]["score"]:
-          scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
+          found = False
+          c = len(scores)
+          xc = 1
+          for x in scores:
+            if a["executable"] == x["exec"]:
+              found = True
+              x["score"] = score
+              print(
+                f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+            if found == False and xc == c:
+              scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
+            xc = xc + 1
         elif score > scores[2]["score"]:
-          scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
+          found = False
+          c = len(scores)
+          xc = 1
+          for x in scores:
+            if a["executable"] == x["exec"]:
+              found = True
+              x["score"] = score
+              print(
+                f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+            if found == False and xc == c:
+              scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
+            xc = xc + 1
         if len(scores) > 3:
           scores.pop()
   for a in apps:
