@@ -57,7 +57,7 @@ def indexApps():
     w.writerow(["app", "alias", "executable"])
     for path in glob("/usr/share/applications/*.desktop"):
       e = DesktopEntry(path)
-      if e.getType() == "Application" or not e.getNoDisplay() or not e.getHidden():
+      if e.getType() == "Application" and not e.getNoDisplay() and not e.getHidden():
         w.writerow([e.getName(), e.getGenericName(), e.getExec()])
 def init_appSkill():
   # App parser init - Saves app/aliases names contained in app.csv in memory
@@ -94,7 +94,7 @@ def appSkill(intent, prediction):
         names.append(x.strip())
     for name in names:
       for chunk in chunks:
-        score = fuzz.ratio(name, chunk)
+        score = fuzz.token_set_ratio(name, chunk)
         # print(f"DEBUG ! Code found a fuzz score of {score} with {a["app"]}")
         if score > scores[0]["score"]:
           found = False
@@ -103,8 +103,8 @@ def appSkill(intent, prediction):
           for x in scores:
             if a["executable"] == x["exec"]:
               found = True
-              x["score"] = score
-              print(f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+              if score > x["score"]: x["score"] = score
+              print(f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
             if found == False and xc == c:
               scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc+1
@@ -115,9 +115,9 @@ def appSkill(intent, prediction):
           for x in scores:
             if a["executable"] == x["exec"]:
               found = True
-              x["score"] = score
+              if score > x["score"]: x["score"] = score
               print(
-                f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+                f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved.{bcolors.ENDC}")
             if found == False and xc == c:
               scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc + 1
@@ -128,9 +128,9 @@ def appSkill(intent, prediction):
           for x in scores:
             if a["executable"] == x["exec"]:
               found = True
-              x["score"] = score
+              if score > x["score"]: x["score"] = score
               print(
-                f"DEBUG ! {bcolors.WARNING}Code found ambiguous app. {a["app"]} and {x["app"]}. Conflicts resolved.")
+                f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
             if found == False and xc == c:
               scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc + 1
