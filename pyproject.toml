@@ -5,6 +5,8 @@ requires-python = ">=3.13"
 dependencies = [
     "keyboard>=0.13.5",
     "pyfiglet>=1.0.4",
+    "pyxdg>=0.28",
     "scikit-learn>=1.9.1",
     "thefuzz>=0.22.1",
+    "pyxdg>=0.28"
 ]
