@@ -141,9 +141,12 @@ def appSkill(intent, prediction):
       best_exec = scores[0]["exec"].split()[0]
   # Choose if score is enough
   if scores[0]["score"] >= 80 and (scores[0]["score"]-scores[1]["score"]) < 10:
-    # Insert code to ask what app to open
-    print(f"DEBUG ! {bcolors.TIP} Code will ask what app to open between {scores[0]["name"]} and {scores[1]["name"]}") # Just to make interpreter happy
-  if scores[0]["score"] >= 80:
+    answer = input(f"{bcolors.WARNING}What app do you want to open? \n 1. {scores[0]["name"]} \n 2. {scores[1]["name"]}\n{bcolors.ENDC}")
+    if answer == "1":
+      executable = scores[0]["exec"].split()[0]
+    elif answer == "2":
+        executable = scores[1]["exec"].split()[0]
+  elif scores[0]["score"] >= 80:
     executable = best_exec
   if executable is None:
     return "missing APP"
