@@ -28,6 +28,9 @@ prompt = None
 name = None
 user = os.getenv("SUDO_USER")
 
+def clear(): # Clear terminal for a cleaner look
+  os.system('cls' if os.name == 'nt' else 'clear')
+
 def bcolors_test():
   print(bcolors.HEADER+"HEADER")
   print(bcolors.OKBLUE + "OKBLUE")
@@ -43,6 +46,7 @@ def called():
   global name
   global prompt
 
+  clear()
   print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
 
   # Should KAI use Good morning, afternoon, or evening?
@@ -63,8 +67,11 @@ def called():
     name = str(input(bcolors.ENDC+"You can call me: "))
     time.sleep(0.8)
     print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
-  termios.tcflush(sys.stdin, termios.TCIFLUSH)
-  prompt = input("").replace("▒@sk", "").strip() # User sends here the intent
+    termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
+  elif name is not None:
+    termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
   skills.actionChooser(prompt)
 
 if __name__ == "__main__":
