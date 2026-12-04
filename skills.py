@@ -34,6 +34,26 @@ def modelInit():
 # Mother function where all the skills will be initialized
 def skillsInit():
   init_appSkill()
+# Calculates match score of passed arguments
+def fuzzMatch(parameter, matches):
+  words = parameter.lower().split()
+  chunks = []
+  scores = []
+  for n in (1,2,3):
+    for i in range(len(words)-n+1):
+      chunks.append(" ".join(words[i:i+n]))
+  for a in matches:
+    matches_params = [a.lower()]
+    for params in matches_params:
+      for chunk in chunks:
+        score = fuzz.token_set_ratio(a, chunk)
+        scores.append({"match": params, "score": score})
+  scores_sort = sorted(scores, reverse=True ,key=lambda d: d['score'])
+  return {
+    "matches": scores,
+    "sorted": scores_sort
+  }
+
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
@@ -71,71 +91,124 @@ def init_appSkill():
 # Opens and closes apps      Needs indexApps() and init_appSkill() called before
 def appSkill(intent, prediction):
   executable = None
-  # Split prompt in chunks
-  words = intent.lower().split()
-  chunks = []
-  for n in (1,2,3):
-    for i in range(len(words)-n+1):
-      chunks.append(" ".join(words[i:i+n]))
-  # Find best correspondence
   scores = [
     {"name": "", "score": 0, "exec": ""},
     {"name": "", "score": 0, "exec": ""},
     {"name": "", "score": 0, "exec": ""}
   ]
   best_exec = None
+  # # Split prompt in chunks
+  # words = intent.lower().split()
+  # chunks = []
+  # for n in (1,2,3):
+  #   for i in range(len(words)-n+1):
+  #     chunks.append(" ".join(words[i:i+n]))
+
   # Gets a leaderboard of apps the user could have intended in the intent
+  # for a in apps:
+  #   names = [a["app"].lower()]
+  #   for x in a["alias"].lower().split(","):
+  #     if x.strip():
+  #       names.append(x.strip())
+  #   for name in names:
+  #     for chunk in chunks:
+  #       score = fuzz.ratio(name, chunk) # "How much is this app similar to what user inserted?"
+  #       # The app could be a good correspondence. Checks for ambiguous and saves.
+  #       if score > scores[0]["score"]:
+  #         found = False
+  #         c = len(scores)
+  #         xc = 1
+  #         for x in scores:
+  #           if a["executable"] == x["exec"]:
+  #             found = True
+  #             if score > x["score"]: x["score"] = score
+  #             print(f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
+  #           if found == False and xc == c:
+  #             scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
+  #           xc = xc+1
+  #       # The app could be a good correspondence. Checks for ambiguous and saves.
+  #       elif score > scores[1]["score"]:
+  #         found = False
+  #         c = len(scores)
+  #         xc = 1
+  #         for x in scores:
+  #           if a["executable"] == x["exec"]:
+  #             found = True
+  #             if score > x["score"]: x["score"] = score
+  #             print(
+  #               f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved.{bcolors.ENDC}")
+  #           if found == False and xc == c:
+  #             scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
+  #           xc = xc + 1
+  #       # The app could be a good correspondence. Checks for ambiguous and saves.
+  #       elif score > scores[2]["score"]:
+  #         found = False
+  #         c = len(scores)
+  #         xc = 1
+  #         for x in scores:
+  #           if a["executable"] == x["exec"]:
+  #             found = True
+  #             if score > x["score"]: x["score"] = score
+  #             print(
+  #               f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
+  #           if found == False and xc == c:
+  #             scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
+  #           xc = xc + 1
+  #       if len(scores) > 3: # Limits the list to 3 elements
+  #         scores.pop()
+  s_matches = []
+  matches = []
   for a in apps:
-    names = [a["app"].lower()]
-    for x in a["alias"].lower().split(","):
-      if x.strip():
-        names.append(x.strip())
-    for name in names:
-      for chunk in chunks:
-        score = fuzz.ratio(name, chunk) # "How much is this app similar to what user inserted?"
-        # The app could be a good correspondence. Checks for ambiguous and saves.
-        if score > scores[0]["score"]:
-          found = False
-          c = len(scores)
-          xc = 1
-          for x in scores:
-            if a["executable"] == x["exec"]:
-              found = True
-              if score > x["score"]: x["score"] = score
-              print(f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
-            if found == False and xc == c:
-              scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
-            xc = xc+1
-        # The app could be a good correspondence. Checks for ambiguous and saves.
-        elif score > scores[1]["score"]:
-          found = False
-          c = len(scores)
-          xc = 1
-          for x in scores:
-            if a["executable"] == x["exec"]:
-              found = True
-              if score > x["score"]: x["score"] = score
-              print(
-                f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved.{bcolors.ENDC}")
-            if found == False and xc == c:
-              scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
-            xc = xc + 1
-        # The app could be a good correspondence. Checks for ambiguous and saves.
-        elif score > scores[2]["score"]:
-          found = False
-          c = len(scores)
-          xc = 1
-          for x in scores:
-            if a["executable"] == x["exec"]:
-              found = True
-              if score > x["score"]: x["score"] = score
-              print(
-                f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
-            if found == False and xc == c:
-              scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
-            xc = xc + 1
-        if len(scores) > 3: # Limits the list to 3 elements
-          scores.pop()
+    s_matches.extend(fuzzMatch(intent, [a["app"]])["sorted"])
+    s_matches.extend(fuzzMatch(intent, [a["alias"].lower().split()])["sorted"])
+    s_matches = sorted(s_matches, reverse=True ,key=lambda d: d['score'])
+    s_matches = s_matches[:3]
+    for match in s_matches:
+      score = match["score"]
+      if score > s_matches[0]["score"]:
+        found = False
+        c = len(s_matches)
+        xc = 1
+        for x in s_matches:
+          if a["executable"] == x["exec"]:
+            found = True
+            if score > x["score"]: x["score"] = score
+            print(
+              f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
+          if found == False and xc == c:
+            scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
+          xc = xc + 1
+      # The app could be a good correspondence. Checks for ambiguous and saves.
+      elif score > scores[1]["score"]:
+        found = False
+        c = len(scores)
+        xc = 1
+        for x in scores:
+          if a["executable"] == x["exec"]:
+            found = True
+            if score > x["score"]: x["score"] = score
+            print(
+              f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved.{bcolors.ENDC}")
+          if found == False and xc == c:
+            scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
+          xc = xc + 1
+      # The app could be a good correspondence. Checks for ambiguous and saves.
+      elif score > scores[2]["score"]:
+        found = False
+        c = len(scores)
+        xc = 1
+        for x in scores:
+          if a["executable"] == x["exec"]:
+            found = True
+            if score > x["score"]: x["score"] = score
+            print(
+              f"DEBUG ! {bcolors.TIP}Code found ambiguous app. {a["app"]} and {x["name"]}. Conflicts resolved. {bcolors.ENDC}")
+          if found == False and xc == c:
+            scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
+          xc = xc + 1
+      if len(scores) > 3:  # Limits the list to 3 elements
+        scores.pop()
+
   for a in apps: # If found name is an app, take that as best corrispondence
     if scores[0]["name"] == a["app"]:
       best_exec = scores[0]["exec"].split()[0]

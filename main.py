@@ -91,22 +91,3 @@ if __name__ == "__main__":
   keyboard.add_hotkey('windows+k', called, suppress=True)
   keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
   keyboard.wait('esc')
-
-def fuzzMatch(parameter, matches):
-  words = parameter.lower().split()
-  chunks = []
-  scores = []
-  for n in (1,2,3):
-    for i in range(len(words)-n+1):
-      chunks.append(" ".join(words[i:i+n]))
-  for a in matches:
-    matches_params = [a.lower()]
-    for params in matches_params:
-      for chunk in chunks:
-        score = fuzz.token_set_ratio(name, chunk)
-        scores.append({"match": params, "score": score})
-  scores_sort = sorted(scores, key=lambda d: d['score'])
-  return {
-    "matches": scores,
-    "sorted": scores_sort
-  }
