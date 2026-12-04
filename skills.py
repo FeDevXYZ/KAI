@@ -23,23 +23,25 @@ def modelInit():
     ("tfidf", TfidfVectorizer()),
     ("classifier", LogisticRegression())
   ])
+  # Save sentences and intents to respective lists
   with open("data.csv", "r") as file:
     reader = csv.DictReader(file)
     for row in reader:
       sentences.append(row["sentence"])
       intents.append(row["intent"])
 
-  model.fit(sentences, intents)
+  model.fit(sentences, intents) # Train the model
+# Mother function where all the skills will be initialized
 def skillsInit():
   init_appSkill()
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
-  ml_prediction = model.predict([prompt])
-  ml_confidence = round(model.predict_proba([prompt]).max(), 2)
+  ml_prediction = model.predict([prompt]) # Asks ML model what he thinks
+  ml_confidence = round(model.predict_proba([prompt]).max(), 2) # Asks ML model the confidence of prediction
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
-  if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]:
+  if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
     outcome = appSkill(prompt, ml_prediction)
     if outcome == True:
       return
@@ -51,6 +53,7 @@ def actionChooser(prompt):
 
 # SKILLS Behaviors
 apps = []
+# Finds app - alias - executable data and saves to app.csv
 def indexApps():
   with open("app.csv", "w", newline="") as file:
     w = csv.writer(file)
@@ -59,21 +62,15 @@ def indexApps():
       e = DesktopEntry(path)
       if e.getType() == "Application" and not e.getNoDisplay() and not e.getHidden():
         w.writerow([e.getName(), e.getGenericName(), e.getExec()])
+# App parser init - Saves app/aliases names contained in app.csv in memory
 def init_appSkill():
-  # App parser init - Saves app/aliases names contained in app.csv in memory
   with open("app.csv", "r") as file:
     reader = csv.DictReader(file)
     for row in reader:
       apps.append({"app": row['app'], "alias": row["alias"], "executable": row["executable"]})
+# Opens and closes apps      Needs indexApps() and init_appSkill() called before
 def appSkill(intent, prediction):
   executable = None
-  # Finds apps/aliases names in the prompt, and saves in 'executable' var
-  #for a in apps:
-  #  aliases = [x.strip() for x in a["alias"].lower().split(",") if x.strip()]
-  #  if a["app"].lower() in intent.lower() or any(alias.strip() in intent.lower() for alias in aliases):
-  #    executable = a["executable"].split()[0]
-  #    break
-
   # Split prompt in chunks
   words = intent.lower().split()
   chunks = []
@@ -87,6 +84,7 @@ def appSkill(intent, prediction):
     {"name": "", "score": 0, "exec": ""}
   ]
   best_exec = None
+  # Gets a leaderboard of apps the user could have intended in the intent
   for a in apps:
     names = [a["app"].lower()]
     for x in a["alias"].lower().split(","):
@@ -94,8 +92,8 @@ def appSkill(intent, prediction):
         names.append(x.strip())
     for name in names:
       for chunk in chunks:
-        score = fuzz.token_set_ratio(name, chunk)
-        # print(f"DEBUG ! Code found a fuzz score of {score} with {a["app"]}")
+        score = fuzz.token_set_ratio(name, chunk) # "How much is this app similar to what user inserted?"
+        # The app could be a good correspondence. Checks for ambiguous and saves.
         if score > scores[0]["score"]:
           found = False
           c = len(scores)
@@ -108,6 +106,7 @@ def appSkill(intent, prediction):
             if found == False and xc == c:
               scores.insert(0, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc+1
+        # The app could be a good correspondence. Checks for ambiguous and saves.
         elif score > scores[1]["score"]:
           found = False
           c = len(scores)
@@ -121,6 +120,7 @@ def appSkill(intent, prediction):
             if found == False and xc == c:
               scores.insert(1, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc + 1
+        # The app could be a good correspondence. Checks for ambiguous and saves.
         elif score > scores[2]["score"]:
           found = False
           c = len(scores)
@@ -134,18 +134,19 @@ def appSkill(intent, prediction):
             if found == False and xc == c:
               scores.insert(2, {"name": a["app"], "score": score, "exec": a["executable"]})
             xc = xc + 1
-        if len(scores) > 3:
+        if len(scores) > 3: # Limits the list to 3 elements
           scores.pop()
-  for a in apps:
+  for a in apps: # If found name is an app, take that as best corrispondence
     if scores[0]["name"] == a["app"]:
       best_exec = scores[0]["exec"].split()[0]
-  # Choose if score is enough
+  # Choose if score is enough and there is a > 10 point gap between the first element and second one
   if scores[0]["score"] >= 80 and (scores[0]["score"]-scores[1]["score"]) < 10:
     answer = input(f"{bcolors.WARNING}What app do you want to open? \n 1. {scores[0]["name"]} \n 2. {scores[1]["name"]}\n{bcolors.ENDC}")
     if answer == "1":
       executable = scores[0]["exec"].split()[0]
     elif answer == "2":
         executable = scores[1]["exec"].split()[0]
+  # Choose if score is enough (more than 10 point gap between first element and second)
   elif scores[0]["score"] >= 80:
     executable = best_exec
   if executable is None:
@@ -159,33 +160,7 @@ def appSkill(intent, prediction):
     if closeApplication(executable):
       return True
     return False
-  raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}")
-
-  # OLD CODE - Based on keywords in prompt
-  # kw_application_open = [
-  #   "Open", "Launch", "Start", "Run", "Execute", "Boot", "Fire", "Load", "Bring up"
-  # ]
-  # kw_application_close = [
-  #   "Close", "Eliminate", "Kill", "Remove", "Stop", "Terminate", "Quit"
-  # ]
-  # for p in kw_application_open:
-  #   if p.lower() in intent.lower().strip():
-  #     app = intent.replace(p.lower(), '').strip()
-  #     print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called. Call type: {bcolors.WARNING}OPEN{bcolors.ENDC}")
-  #     print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
-  #     if openApplication(app):
-  #       return True
-  #     else:
-  #       return False
-  # for p in kw_application_close:
-  #   if p.lower() in intent.lower().strip():
-  #     app = intent.replace(p.lower(), '').strip()
-  #     print(f"Skill {bcolors.WARNING}Application{bcolors.ENDC} has been called.  Call type: {bcolors.WARNING}CLOSE{bcolors.ENDC}")
-  #     print(f"App: {bcolors.WARNING}{app}{bcolors.ENDC}")
-  #     if closeApplication(app):
-  #       return True
-  #     else:
-  #       return False
+  raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}. Report as an issue on Github.")
 
 # Subfunction of appSkill - Opens passed app
 def openApplication(app):

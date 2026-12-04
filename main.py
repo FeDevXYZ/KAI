@@ -31,12 +31,13 @@ user = os.getenv("SUDO_USER")
 def clear(): # Clear terminal for a cleaner look
   os.system('cls' if os.name == 'nt' else 'clear')
 
-def bcolors_test():
+def bcolors_test(): # tests colors
   print(bcolors.HEADER+"HEADER")
   print(bcolors.OKBLUE + "OKBLUE")
   print(bcolors.OKCYAN + "OKCYAN")
   print(bcolors.OKGREEN + "OKGREEN")
   print(bcolors.WARNING + "WARNING")
+  print(bcolors.TIP + "TIP")
   print(bcolors.FAIL + "FAIL")
   print(bcolors.ENDC)
   print(bcolors.BOLD + "BOLD")
