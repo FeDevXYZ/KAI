@@ -92,7 +92,7 @@ def appSkill(intent, prediction):
         names.append(x.strip())
     for name in names:
       for chunk in chunks:
-        score = fuzz.token_set_ratio(name, chunk) # "How much is this app similar to what user inserted?"
+        score = fuzz.ratio(name, chunk) # "How much is this app similar to what user inserted?"
         # The app could be a good correspondence. Checks for ambiguous and saves.
         if score > scores[0]["score"]:
           found = False
