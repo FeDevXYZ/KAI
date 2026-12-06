@@ -156,26 +156,26 @@ def appSkill(intent, prediction):
     for x in a["alias"].split(","):
       if x.strip():
         names.append(x.strip())
-    result = fuzzMatch(intent, names)
+    result = fuzzMatch(intent, names)["sorted"]
     best = result[0]["score"] if result else 0
     s_matches.append({"app": a["app"], "exec": a["executable"], "score": best})
-    unique = {}
-    for m in s_matches:
-      if m["exec"] not in unique or m["score"] > unique[m["exec"]]["score"]:
-        unique[m["exec"]] = m
-    scores = sorted(unique.values(), key=lambda d: d["score"], reverse=True)[:3]
-    if not scores or scores[0]["score"] < 80:
-      return "MISSING APP"
-    executable = scores[0]["exec"].split()[0]
-    if len(scores) > 1 and scores[0]["score"] - scores[0]["score"] < 10:
-      while True:
-        answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2.{scores[0]["app"]}{bcolors.ENDC}\n")
-        if answer == "1":
-          executable = scores[0]["exec"]
-          break
-        elif answer == "2":
-          executable = scores[1]["exec"]
-          break
+  unique = {}
+  for m in s_matches:
+    if m["exec"] not in unique or m["score"] > unique[m["exec"]]["score"]:
+      unique[m["exec"]] = m
+  scores = sorted(unique.values(), key=lambda d: d["score"], reverse=True)[:3]
+  if not scores or scores[0]["score"] < 80:
+    return "missing APP"
+  executable = scores[0]["exec"].split()[0]
+  if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
+    while True:
+      answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
+      if answer == "1":
+        executable = scores[0]["exec"].split()[0]
+        break
+      elif answer == "2":
+        executable = scores[1]["exec"].split()[0]
+        break
   # Choose sub-function
   if prediction == ["open_app"]:
     if openApplication(executable):
