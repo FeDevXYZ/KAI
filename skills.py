@@ -91,7 +91,6 @@ def init_appSkill():
 # Opens and closes apps      Needs indexApps() and init_appSkill() called before
 def appSkill(intent, prediction):
   executable = None
-  best_exec = None
   # # Split prompt in chunks
   # words = intent.lower().split()
   # chunks = []
@@ -152,7 +151,31 @@ def appSkill(intent, prediction):
   #       if len(scores) > 3: # Limits the list to 3 elements
   #         scores.pop()
   s_matches = []
-
+  for a in apps:
+    names = [a["app"]]
+    for x in a["alias"].split(","):
+      if x.strip():
+        names.append(x.strip())
+    result = fuzzMatch(intent, names)
+    best = result[0]["score"] if result else 0
+    s_matches.append({"app": a["app"], "exec": a["executable"], "score": best})
+    unique = {}
+    for m in s_matches:
+      if m["exec"] not in unique or m["score"] > unique[m["exec"]]["score"]:
+        unique[m["exec"]] = m
+    scores = sorted(unique.values(), key=lambda d: d["score"], reverse=True)[:3]
+    if not scores or scores[0]["score"] < 80:
+      return "MISSING APP"
+    executable = scores[0]["exec"].split()[0]
+    if len(scores) > 1 and scores[0]["score"] - scores[0]["score"] < 10:
+      while True:
+        answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2.{scores[0]["app"]}{bcolors.ENDC}\n")
+        if answer == "1":
+          executable = scores[0]["exec"]
+          break
+        elif answer == "2":
+          executable = scores[1]["exec"]
+          break
   # Choose sub-function
   if prediction == ["open_app"]:
     if openApplication(executable):
