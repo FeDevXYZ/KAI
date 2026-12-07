@@ -64,9 +64,13 @@ def actionChooser(prompt):
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
     outcome = appSkill(prompt, ml_prediction)
     if outcome == True:
-      return
+      return True
     elif outcome == "missing APP":
       print(f"DEBUG ! {bcolors.WARNING}The code has found no APP slot.{bcolors.WARNING}")
+      return False
+    else:
+      print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
+      return False
       # Add code for slot solicitation
   # will add elif for every other skill
 

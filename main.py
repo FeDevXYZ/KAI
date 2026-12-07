@@ -43,37 +43,46 @@ def bcolors_test(): # tests colors
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
 
+lock = False
 def called():
-  global name
-  global prompt
+  global name, prompt, lock
 
-  clear()
-  print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
+  if not lock:
+    lock = True
+    clear()
+    print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
 
-  # Should KAI use Good morning, afternoon, or evening?
-  formula = ""
-  hour = int(datetime.datetime.now().strftime("%H"))
-  if 13 > hour >= 6:
-    formula = "morning"
-  elif 18 > hour >= 13:
-    formula = "afternoon"
-  elif 24 > hour >= 18:
-    formula = "evening"
+    # Should KAI use Good morning, afternoon, or evening?
+    formula = ""
+    hour = int(datetime.datetime.now().strftime("%H"))
+    if 13 > hour >= 6:
+      formula = "morning"
+    elif 18 > hour >= 13:
+      formula = "afternoon"
+    elif 24 > hour >= 18:
+      formula = "evening"
 
-  if name is None: # First meet
-    print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
-    print(bcolors.TIP+"💡 Change this later in settings")
-    time.sleep(0.5)
-    termios.tcflush(sys.stdin, termios.TCIFLUSH)
-    name = str(input(bcolors.ENDC+"You can call me: "))
-    time.sleep(0.8)
-    print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
-    termios.tcflush(sys.stdin, termios.TCIFLUSH)
-    prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
-  elif name is not None:
-    termios.tcflush(sys.stdin, termios.TCIFLUSH)
-    prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
-  skills.actionChooser(prompt)
+    if name is None: # First meet
+      print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
+      print(bcolors.TIP+"💡 Change this later in settings")
+      time.sleep(0.5)
+      termios.tcflush(sys.stdin, termios.TCIFLUSH)
+      name = str(input(bcolors.ENDC+"You can call me: "))
+      time.sleep(0.8)
+      print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
+      termios.tcflush(sys.stdin, termios.TCIFLUSH)
+      prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
+    elif name is not None:
+      termios.tcflush(sys.stdin, termios.TCIFLUSH)
+      prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
+    if skills.actionChooser(prompt): lock = False; return True
+    lock = False
+    return False
+  else:
+    return False
+
+def pressed():
+  print("pressed")
 
 if __name__ == "__main__":
   print("Indexing apps...")
@@ -89,5 +98,6 @@ if __name__ == "__main__":
   print("Model initialization done.")
 
   keyboard.add_hotkey('windows+k', called, suppress=True)
+  keyboard.add_hotkey('windows+k', pressed, suppress=True)
   keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
   keyboard.wait('esc')
