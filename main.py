@@ -81,9 +81,6 @@ def called():
   else:
     return False
 
-def pressed():
-  print("pressed")
-
 if __name__ == "__main__":
   print("Indexing apps...")
   skills.indexApps()
@@ -98,6 +95,5 @@ if __name__ == "__main__":
   print("Model initialization done.")
 
   keyboard.add_hotkey('windows+k', called, suppress=True)
-  keyboard.add_hotkey('windows+k', pressed, suppress=True)
   keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
   keyboard.wait('esc')
