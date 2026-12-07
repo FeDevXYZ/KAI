@@ -57,21 +57,27 @@ def fuzzMatch(parameter, matches):
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
+  answer = None
+
   ml_prediction = model.predict([prompt]) # Asks ML model what he thinks
   ml_confidence = round(model.predict_proba([prompt]).max(), 2) # Asks ML model the confidence of prediction
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
-    outcome = appSkill(prompt, ml_prediction)
-    if outcome == True:
-      return True
-    elif outcome == "missing APP":
-      print(f"DEBUG ! {bcolors.WARNING}The code has found no APP slot.{bcolors.WARNING}")
-      return False
-    else:
-      print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
-      return False
-      # Add code for slot solicitation
+    while True:
+      if not answer:
+        outcome = appSkill(prompt, ml_prediction)
+      else:
+        outcome = appSkill(answer, ml_prediction)
+      if outcome == True:
+        return True
+      elif outcome == "missing APP":
+        print(f"{bcolors.WARNING} I couldn't find that app. What app do you want to open? {bcolors.ENDC}")
+        print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. (WIP){bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
+        answer = input()
+      else:
+        print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
+        return False
   # will add elif for every other skill
 
 
