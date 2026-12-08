@@ -47,9 +47,11 @@ def bcolors_test(): # tests colors
   print(bcolors.UNDERLINE + "UNDERLINE")
 
 def owwListen():
+  test = subprocess.Popen(["sudo", "-u", user, "whoami"], stdout=subprocess.PIPE, text=True)
+  print(f"Welcome, {test.stdout.read()}")
   result = subprocess.Popen(["sudo", "-u", user, "python", "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
   while True:
-    for line in result.stdout:
+    for line in result.stdout.read():
       if line.strip() == "WAKE":
         called()
 
