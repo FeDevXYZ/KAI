@@ -10,6 +10,7 @@ import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
 import datetime # What time is it?
+import threading # More operations at the same time
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -93,6 +94,11 @@ if __name__ == "__main__":
   print("Initiating ML model...")
   skills.modelInit()
   print("Model initialization done.")
+  time.sleep(0.4)
+  print("Initializing OpenWakeWord models...")
+  skills.owwInit()
+  threading.Thread(target=skills.owwListen, args=(called,), daemon=True).start()
+  print("OpenWakeWord models initialized.")
 
   keyboard.add_hotkey('windows+k', called, suppress=True)
   keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
