@@ -13,6 +13,7 @@ import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
 import subprocess # Launch processes (oww)
+import edge_tts # TTS - Microsoft
 
 # VARIABLES AND CLASSES
 class bcolors:

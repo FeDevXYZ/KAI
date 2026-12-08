@@ -1,5 +1,5 @@
 # Functions and vars
-from main import bcolors, user
+from main import bcolors, user, edge_tts
 import subprocess
 # Data
 import csv
@@ -54,6 +54,8 @@ def fuzzMatch(parameter, matches):
     "matches": scores,
     "sorted": scores_sort
   }
+def play(sentence):
+  edge_tts.Communicate(sentence, "en-GB-SoniaNeural").save_sync("hello.mp3")
 
 
 # ACTION CHOOSER - SKILL ROUTER
