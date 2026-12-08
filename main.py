@@ -1,5 +1,6 @@
 # Hey KAI!
 # Voice assistant for PCs
+from sys import dont_write_bytecode
 
 # IMPORTS
 import keyboard # Hotkeys
@@ -11,6 +12,7 @@ import sys      # System vars
 import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
+import subprocess # Launch processes (oww)
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -43,6 +45,13 @@ def bcolors_test(): # tests colors
   print(bcolors.ENDC)
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
+
+def owwListen():
+  result = subprocess.Popen(["sudo", "-u", user, "python", "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
+  while True:
+    for line in result.stdout:
+      if line.strip() == "WAKE":
+        called()
 
 lock = False
 def called():
@@ -96,8 +105,7 @@ if __name__ == "__main__":
   print("Model initialization done.")
   time.sleep(0.4)
   print("Initializing OpenWakeWord models...")
-  skills.owwInit()
-  threading.Thread(target=skills.owwListen, args=(called,), daemon=True).start()
+  threading.Thread(target=owwListen, daemon=True).start()
   print("OpenWakeWord models initialized.")
 
   keyboard.add_hotkey('windows+k', called, suppress=True)

@@ -11,10 +11,6 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from thefuzz import fuzz
-# Open wake word and microphone
-import sounddevice as sd             # Microphone
-import openwakeword                  # Main lib
-from openwakeword.model import Model # ML model
 
 sentences = []
 intents = []
@@ -36,15 +32,6 @@ def modelInit():
       intents.append(row["intent"])
 
   model.fit(sentences, intents) # Train the model
-SAMPLE_RATE = 16000
-FRAME_SIZE = 1280
-WAKE_KEY = "hey_jarvis_v0.1"
-THRESHOLD = 0.5
-owwModel = ""
-def owwInit():
-  global owwModel
-  paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
-  owwModel = Model(wakeword_model_paths=paths)
 # Mother function where all the skills will be initialized
 def skillsInit():
   init_appSkill()
@@ -67,17 +54,6 @@ def fuzzMatch(parameter, matches):
     "matches": scores,
     "sorted": scores_sort
   }
-def owwListen(onWake):
-  while True:
-    with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE) as stream:
-      while True:
-        data, overflowed = stream.read(FRAME_SIZE)
-        frame = data[:, 0]
-        scores = owwModel.predict(frame)
-        if scores[WAKE_KEY] > THRESHOLD:
-          break
-    owwModel.reset()
-    onWake()
 
 
 # ACTION CHOOSER - SKILL ROUTER
