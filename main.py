@@ -13,6 +13,7 @@ import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
 import subprocess # Launch processes (oww)
+import requests # Audio requests
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -98,6 +99,7 @@ def called():
     return False
 
 if __name__ == "__main__":
+  uid = os.getenv("SUDO_UID")
   print("Indexing apps...")
   skills.indexApps()
   print("App indexing done")
@@ -115,7 +117,7 @@ if __name__ == "__main__":
   print("Model initialization done.")
   time.sleep(0.4)
   print("Initiating audio mixer...")
-  skills.pygameInit()
+  result = subprocess.Popen(["sudo", "-u", user, "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", sys.executable, "-u", "./audio.py"], stdout=None)
   print("Audio mixer initialization done.")
 
   keyboard.add_hotkey('windows+k', called, suppress=True)
