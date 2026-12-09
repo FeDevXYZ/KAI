@@ -1,5 +1,7 @@
 # Functions and vars
-from main import bcolors, user, edge_tts
+import threading
+
+from main import bcolors, user
 import subprocess
 # Data
 import csv
@@ -11,6 +13,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from thefuzz import fuzz
+# Audio
+import edge_tts # TTS - Microsoft
+import pygame # Play audio
+import asyncio
 
 sentences = []
 intents = []
@@ -54,9 +60,17 @@ def fuzzMatch(parameter, matches):
     "matches": scores,
     "sorted": scores_sort
   }
-def play(sentence):
-  edge_tts.Communicate(sentence, "en-GB-SoniaNeural").save_sync("hello.mp3")
+def kplay(sentence):
+  threading.Thread(
+    target=lambda: asyncio.run(_kplay(sentence)),
+    daemon=True
+  ).start()
 
+async def _kplay(sentence):
+  result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
+  await result.save("file.mp3")
+  pygame.mixer.music.load("file.mp3")
+  pygame.mixer.music.play()
 
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
@@ -124,6 +138,7 @@ def appSkill(intent, prediction):
   executable = scores[0]["exec"].split()[0]
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
+      asyncio.create_task(kplay(f"What app do you want to open? {scores[0]["app"]} or {scores[1]["app"]}?"))
       answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
       if answer == "1":
         executable = scores[0]["exec"].split()[0]

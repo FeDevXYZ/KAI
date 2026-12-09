@@ -13,7 +13,6 @@ import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
 import subprocess # Launch processes (oww)
-import edge_tts # TTS - Microsoft
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -77,17 +76,20 @@ def called():
       formula = "evening"
 
     if name is None: # First meet
+      skills.kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.TIP+"💡 Change this later in settings")
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       name = str(input(bcolors.ENDC+"You can call me: "))
       time.sleep(0.8)
+      skills.kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
+      skills.kplay("What would you like to do today?")
       prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
     if skills.actionChooser(prompt): lock = False; return True
     lock = False
