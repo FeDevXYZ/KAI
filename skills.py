@@ -60,12 +60,15 @@ def fuzzMatch(parameter, matches):
     "matches": scores,
     "sorted": scores_sort
   }
+def pygameInit():
+  pygame.mixer.pre_init(44100, -16, 2, 1024)
+  pygame.init()
+  pygame.mixer.init()
 def kplay(sentence):
   threading.Thread(
     target=lambda: asyncio.run(_kplay(sentence)),
     daemon=True
   ).start()
-
 async def _kplay(sentence):
   result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
   await result.save("file.mp3")
