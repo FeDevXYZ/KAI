@@ -21,7 +21,6 @@ sentences = []
 intents = []
 model = ""
 
-
 # Get data and fit model
 def modelInit():
   global model

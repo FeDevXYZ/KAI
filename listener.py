@@ -1,3 +1,10 @@
+import warnings
+warnings.filterwarnings(
+  action="ignore",
+  message="Specified provider 'CUDAExecutionProvider'",
+  category=UserWarning
+)
+
 SAMPLE_RATE = 16000
 FRAME_SIZE = 1280
 WAKE_KEY = "hey_jarvis_v0.1"
