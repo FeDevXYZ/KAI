@@ -46,10 +46,9 @@ def bcolors_test(): # tests colors
   print(bcolors.UNDERLINE + "UNDERLINE")
 
 def owwListen():
-  uid = os.getenv("SUDO_UID")
-  test = subprocess.Popen(["sudo", "-u", uid, "whoami"], stdout=subprocess.PIPE, text=True)
+  test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read()}")
-  result = subprocess.Popen(["sudo", "-u", uid, "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
+  result = subprocess.Popen([sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
   while True:
     for line in result.stdout:
       if line.strip() == "WAKE":
