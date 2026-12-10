@@ -1,7 +1,7 @@
-# Functions and vars
-import threading
-from main import bcolors, user, requests
+# Managing
+from main import bcolors, user, os
 import subprocess
+import threading
 # Data
 import csv
 import shutil
@@ -13,6 +13,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from thefuzz import fuzz
 import asyncio
+# Audio
+import edge_tts
+import pygame
 
 sentences = []
 intents = []
@@ -56,9 +59,22 @@ def fuzzMatch(parameter, matches):
     "matches": scores,
     "sorted": scores_sort
   }
+user = os.getenv("SUDO_USER")
+AUDIO_FILE = "file.mp3"
+def pygameInit():
+  pygame.mixer.pre_init(44100, -16, 2, 1024)
+  pygame.init()
+  pygame.mixer.init()
 def kplay(sentence):
-  requests.post("http://127.0.0.1:9001/speak", json={"text": sentence})
-
+  threading.Thread(
+    target=lambda: asyncio.run(_kplay(sentence)),
+    daemon=True
+  ).start()
+async def _kplay(sentence):
+  result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
+  await result.save(AUDIO_FILE)
+  pygame.mixer.music.load(AUDIO_FILE)
+  pygame.mixer.music.play()
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   answer = None

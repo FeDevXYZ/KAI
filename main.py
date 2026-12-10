@@ -3,7 +3,6 @@
 from sys import dont_write_bytecode
 
 # IMPORTS
-import keyboard # Hotkeys
 import pyfiglet # Text art
 import time     # Wait funs
 import skills   # Real behavior
@@ -13,7 +12,6 @@ import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
 import subprocess # Launch processes (oww)
-import requests # Audio requests
 
 # VARIABLES AND CLASSES
 class bcolors:
@@ -49,9 +47,9 @@ def bcolors_test(): # tests colors
 
 def owwListen():
   uid = os.getenv("SUDO_UID")
-  test = subprocess.Popen(["sudo", "-u", user, "whoami"], stdout=subprocess.PIPE, text=True)
+  test = subprocess.Popen(["sudo", "-u", uid, "whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read()}")
-  result = subprocess.Popen(["sudo", "-u", user, "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
+  result = subprocess.Popen(["sudo", "-u", uid, "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
   while True:
     for line in result.stdout:
       if line.strip() == "WAKE":
@@ -117,9 +115,6 @@ if __name__ == "__main__":
   print("Model initialization done.")
   time.sleep(0.4)
   print("Initiating audio mixer...")
-  result = subprocess.Popen(["sudo", "-u", user, "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", sys.executable, "-u", "./audio.py"], stdout=None)
+  skills.pygameInit()
   print("Audio mixer initialization done.")
-
-  keyboard.add_hotkey('windows+k', called, suppress=True)
-  keyboard.add_hotkey('windows+c', bcolors_test, suppress=True)
-  keyboard.wait('esc')
+  called()
