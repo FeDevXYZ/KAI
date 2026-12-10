@@ -164,15 +164,18 @@ def openApplication(app):
   if shutil.which(app) is None:
     print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
-  subprocess.Popen([user, app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  kplay(f"I opened {app}")
   print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
   return True
 # Subfunction of appSkill - Closes passed app
 def closeApplication(app):
   if shutil.which(app) is None:
+    kplay("An error occurred. Please report this on Github.")
     print(
       f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
   subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  kplay(f"I closed {app}")
   print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
   return True
