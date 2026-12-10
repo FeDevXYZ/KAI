@@ -89,7 +89,7 @@ def called():
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       skills.kplay("What would you like to do today?")
       prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
-    if skills.actionChooser(prompt): lock = False; return True
+    if skills.actionChooser(prompt): lock = False; time.sleep(5); return True
     lock = False
     return False
   else:
@@ -116,4 +116,5 @@ if __name__ == "__main__":
   print("Initiating audio mixer...")
   skills.pygameInit()
   print("Audio mixer initialization done.")
-  called()
+  while True:
+    called()
