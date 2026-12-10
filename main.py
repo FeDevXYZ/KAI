@@ -104,10 +104,6 @@ if __name__ == "__main__":
   skills.skillsInit()
   print("Skills initialization done.")
   time.sleep(0.4)
-  print("Initialization OpenWakeWord models...")
-  threading.Thread(target=owwListen, daemon=True).start()
-  print("OpenWakeWord models initialized.")
-  time.sleep(0.4)
   print("Initiating ML model...")
   skills.modelInit()
   print("Model initialization done.")
@@ -115,5 +111,17 @@ if __name__ == "__main__":
   print("Initiating audio mixer...")
   skills.pygameInit()
   print("Audio mixer initialization done.")
-  while True:
-    called()
+  for i in range(3):
+    print("")
+  answer = input("Press 'Enter' to activate OpenWakeWord mode or enter 'manual' to start loop without the need of the WakeWord.")
+  if answer.lower() == "manual":
+    while True:
+      called()
+  else:
+    print("Initialization OpenWakeWord models...")
+    threading.Thread(target=owwListen, daemon=True).start()
+    print("OpenWakeWord models initialized.")
+    time.sleep(0.5)
+    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone might need a few seconds to boot up.{bcolors.ENDC}")
+    while True:
+      time.sleep(0.1)
