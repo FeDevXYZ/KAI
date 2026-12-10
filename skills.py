@@ -140,7 +140,7 @@ def appSkill(intent, prediction):
   executable = scores[0]["exec"].split()[0]
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
-      asyncio.create_task(kplay(f"What app do you want to open? {scores[0]["app"]} or {scores[1]["app"]}?"))
+      kplay(f"What app do you want to open? {scores[0]["app"]} or {scores[1]["app"]}?")
       answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
       if answer == "1":
         executable = scores[0]["exec"].split()[0]
