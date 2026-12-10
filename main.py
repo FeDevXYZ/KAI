@@ -87,7 +87,6 @@ def called():
       prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      skills.kplay("What would you like to do today?")
       prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
     if skills.actionChooser(prompt): lock = False; time.sleep(5); return True
     lock = False
