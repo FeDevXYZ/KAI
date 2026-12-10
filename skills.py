@@ -90,7 +90,9 @@ def actionChooser(prompt):
       if outcome == True:
         return True
       elif outcome == "missing APP":
-        print(f"{bcolors.WARNING}I couldn't find that app. What app do you want to open? {bcolors.ENDC}")
+        message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
+        kplay(message)
+        print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
         print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. (WIP){bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
         answer = input()
       else:
@@ -137,22 +139,26 @@ def appSkill(intent, prediction):
   if not scores or scores[0]["score"] < 80:
     return "missing APP"
   executable = scores[0]["exec"].split()[0]
+  opose = "open" if prediction == ["open_app"] else "close"
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
-      kplay(f"What app do you want to open? {scores[0]["app"]} or {scores[1]["app"]}?")
-      answer = input(f"{bcolors.WARNING}What app do you want to open?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
+      kplay(f"What app do you want to {opose}? {scores[0]["app"]} or {scores[1]["app"]}?")
+      answer = input(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
       if answer == "1":
         executable = scores[0]["exec"].split()[0]
         break
       elif answer == "2":
         executable = scores[1]["exec"].split()[0]
         break
+  appname = scores[0]["app"] if executable == scores[0]["exec"].split()[0] else scores[1]["app"]
   # Choose sub-function
   if prediction == ["open_app"]:
+    kplay(f"I'm opening {appname}")
     if openApplication(executable):
       return True
     return False
   elif prediction == ["close_app"]:
+    kplay(f"I'm closing {appname}")
     if closeApplication(executable):
       return True
     return False
@@ -164,7 +170,6 @@ def openApplication(app):
     print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
   subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-  kplay(f"I opened {app}")
   print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
   return True
 # Subfunction of appSkill - Closes passed app
@@ -175,6 +180,5 @@ def closeApplication(app):
       f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
   subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-  kplay(f"I closed {app}")
   print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
   return True
