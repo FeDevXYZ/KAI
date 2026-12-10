@@ -1,5 +1,5 @@
 # Managing
-from main import bcolors, user, os
+from main import bcolors, time
 import subprocess
 import threading
 # Data
@@ -81,6 +81,12 @@ def actionChooser(prompt):
   ml_confidence = round(model.predict_proba([prompt]).max(), 2) # Asks ML model the confidence of prediction
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
+  if ml_confidence < 0.60:
+    kplay("I didn't understand.")
+    print(f"{bcolors.WARNING}I didn't understand.{bcolors.ENDC}")
+    time.sleep(4)
+    kplay("What would you like to do today?")
+    return False
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
     while True:
       if not answer:
