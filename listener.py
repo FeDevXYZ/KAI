@@ -39,10 +39,10 @@ def whisperInit():
   global wspModel
   wspModel = WhisperModel("small", device="cpu", compute_type="int8")
 def whisperListen():
-  sample_rate = 16000
+  fs, sample_rate = 16000, 16000
   sd.default.samplerate = fs
   sd.default.channels = 1
-  duration = 10
+  duration = 0.10
   recording = sd.rec(int(duration*fs))
   sd.wait()
   if vad.is_speech(recording, sample_rate):
