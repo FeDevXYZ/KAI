@@ -44,15 +44,20 @@ def bcolors_test(): # tests colors
   print(bcolors.ENDC)
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
-
-def owwListen():
+message = ""
+def audioListen():
+  global message
   test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read()}")
   result = subprocess.Popen([sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
   while True:
+    message = ""
     for line in result.stdout:
-      if line.strip() == "WAKE":
+      output = line.strip()
+      if output == "WAKE":
         called()
+      else:
+        message = output
 
 lock = False
 def called():
@@ -113,15 +118,15 @@ if __name__ == "__main__":
   print("Audio mixer initialization done.")
   for i in range(3):
     print("")
-  answer = input("Press 'Enter' to activate OpenWakeWord mode or enter 'manual' to start loop without the need of the WakeWord.")
+  answer = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
   if answer.lower() == "manual":
     while True:
       called()
   else:
-    print("Initialization OpenWakeWord models...")
-    threading.Thread(target=owwListen, daemon=True).start()
-    print("OpenWakeWord models initialized.")
+    print("Initialization of Microphone models...")
+    threading.Thread(target=audioListen, daemon=True).start()
+    print("Microphone models initialized.")
     time.sleep(0.5)
-    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone might need a few seconds to boot up.{bcolors.ENDC}")
+    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone device might need a few seconds to boot up.{bcolors.ENDC}")
     while True:
       time.sleep(0.1)
