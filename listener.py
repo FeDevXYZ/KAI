@@ -20,16 +20,16 @@ def owwInit():
   paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
   owwModel = Model(wakeword_model_paths=paths)
 def owwListen():
-  while True:
-    with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
-      while True:
-        data, overflowed = stream.read(FRAME_SIZE)
-        frame = data[:, 0]
-        scores = owwModel.predict(frame)
-        if scores[WAKE_KEY] > THRESHOLD:
-          break
-    owwModel.reset()
-    print("WAKE")
+  with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
+    while True:
+      data, overflowed = stream.read(FRAME_SIZE)
+      frame = data[:, 0]
+      scores = owwModel.predict(frame)
+      if scores[WAKE_KEY] > THRESHOLD:
+        break
+  owwModel.reset()
+  print("WAKE")
+  return "WAKE"
 # Whisper and mic
 from faster_whisper import WhisperModel
 import webrtcvad
@@ -56,5 +56,6 @@ def whisperListen():
 if __name__ == "__main__":
   owwInit()
   whisperInit()
-  owwListen()
+  while owwListen() != "WAKE":
+    pass
   whisperListen()
