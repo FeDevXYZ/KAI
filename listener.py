@@ -12,6 +12,7 @@ THRESHOLD = 0.5
 owwModel = ""
 # Open wake word and microphone
 import sounddevice as sd             # Microphone
+from sounddevice import fs
 import openwakeword                  # Main lib
 from openwakeword.model import Model # ML model
 def owwInit():
@@ -29,7 +30,31 @@ def owwListen():
           break
     owwModel.reset()
     print("WAKE")
+# Whisper and mic
+from faster_whisper import WhisperModel
+import webrtcvad
+wspModel = None
+vad = webrtcvad.Vad()
+def whisperInit():
+  global wspModel
+  wspModel = WhisperModel("small", device="cpu", compute_type="int8")
+def whisperListen():
+  sample_rate = 16000
+  sd.default.samplerate = fs
+  sd.default.channels = 1
+  duration = 10
+  recording = sd.rec(int(duration*fs))
+  sd.wait()
+  if vad.is_speech(recording, sample_rate):
+    while vad.is_speech(recording, sample_rate):
+      recording = sd.rec(int(duration * fs))
+      sd.wait()
+    segments, info = wspModel.transcribe("audio.wav", language="it", beam_size=5, vad_filter=True)
+    for s in segments:
+      print(f"[{s.start:.1f}s -> {s.end:.1f}s] {s.text}")
 
 if __name__ == "__main__":
   owwInit()
+  whisperInit()
   owwListen()
+  whisperListen()
