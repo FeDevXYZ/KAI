@@ -1,5 +1,5 @@
 # Managing
-from main import bcolors, time
+from main import bcolors, time, message, mode
 import subprocess
 import threading
 # Data
@@ -73,6 +73,14 @@ async def _kplay(sentence):
   await result.save(AUDIO_FILE)
   pygame.mixer.music.load(AUDIO_FILE)
   pygame.mixer.music.play()
+def Kinput(question):
+  if mode.lower() == "manual":
+    result = input(question)
+    return result
+  else:
+    print(question, end='')
+    print(message)
+    return message
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   answer = None
@@ -100,7 +108,7 @@ def actionChooser(prompt):
         kplay(message)
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
         print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. (WIP){bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
-        answer = input()
+        answer = Kinput()
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
         return False
@@ -149,7 +157,7 @@ def appSkill(intent, prediction):
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
       kplay(f"What app do you want to {opose}? {scores[0]["app"]} or {scores[1]["app"]}?")
-      answer = input(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
+      answer = Kinput(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
       if answer == "1":
         executable = scores[0]["exec"].split()[0]
         break

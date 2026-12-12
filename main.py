@@ -84,15 +84,15 @@ def called():
       print(bcolors.TIP+"💡 Change this later in settings")
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      name = str(input(bcolors.ENDC+"You can call me: "))
+      name = str(skills.Kinput(bcolors.ENDC+"You can call me: "))
       time.sleep(0.8)
       skills.kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      prompt = input("").replace("▒@sk", "").strip()  # User sends here the intent
+      prompt = skills.Kinput("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      prompt = input(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
+      prompt = skills.Kinput(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
     if skills.actionChooser(prompt): lock = False; time.sleep(5); return True
     lock = False
     return False
@@ -118,8 +118,8 @@ if __name__ == "__main__":
   print("Audio mixer initialization done.")
   for i in range(3):
     print("")
-  answer = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
-  if answer.lower() == "manual":
+  mode = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
+  if mode.lower() == "manual":
     while True:
       called()
   else:
