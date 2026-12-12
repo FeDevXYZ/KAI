@@ -88,13 +88,14 @@ async def _kplay(sentence):
   pygame.mixer.music.load(AUDIO_FILE)
   pygame.mixer.music.play()
 def Kinput(question):
-  if mode.lower() == "manual":
-    result = input(question)
-    return result
-  else:
-    print(question, end='')
+  global message
+  if mode == "manual":
+    answer = input(question).strip()
+  elif message.strip():
+    print(question, end="", flush=True)
+    message = message.strip()
     print(message)
-    return message
+  return message
 def saveMode(Intent=0,Mode="",Message=""):
   global mode, message
   if Intent == 1:

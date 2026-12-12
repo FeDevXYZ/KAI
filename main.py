@@ -32,8 +32,11 @@ def bcolors_test(): # tests colors
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
 message = ""
+status = None
 def audioListen():
+  global status
   global message
+  status = None
   test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read()}")
   result = subprocess.Popen([sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
@@ -42,7 +45,8 @@ def audioListen():
     for line in result.stdout:
       output = line.strip()
       if output == "WAKE":
-        called()
+        status = "WAKE"
+        return "WAKE"
       else:
         message = output
         saveMode(2, "", message)
@@ -107,16 +111,19 @@ if __name__ == "__main__":
   for i in range(3):
     print("")
   mode = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
-  if mode.lower() == "manual":
-    saveMode(1, "manual", "")
-    while True:
-      called()
-  else:
-    saveMode(1, "microphone", "")
-    print("Initialization of Microphone models...")
-    threading.Thread(target=audioListen, daemon=True).start()
-    print("Microphone models initialized.")
-    time.sleep(0.5)
-    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone device might need a few seconds to boot up.{bcolors.ENDC}")
-    while True:
-      time.sleep(0.1)
+  while True:
+    if mode.lower() == "manual":
+      saveMode(1, "manual", "")
+      while True:
+        called()
+    else:
+      saveMode(1, "microphone", "")
+      print("Initialization of Microphone models...")
+      threading.Thread(target=audioListen, daemon=True).start()
+      print("Microphone models initialized.")
+      time.sleep(0.5)
+      print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone device might need a few seconds to boot up.{bcolors.ENDC}")
+      while not status:
+        pass
+      if status:
+        called()
