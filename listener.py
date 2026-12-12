@@ -29,7 +29,6 @@ def owwListen():
   owwModel.reset ()
   print("WAKE")
   return "WAKE"
-
 from RealtimeSTT import AudioToTextRecorder
 recorder = ""
 def sttInit():
@@ -37,17 +36,21 @@ def sttInit():
   recorder = AudioToTextRecorder(
     model="small",
     language="en",
-    post_speech_silence_duration=0.8
+    post_speech_silence_duration=0.8,
+    compute_type="int8",
+    device="cpu",
+    silero_deactivity_detection=True
   )
-def process_text(text):
-    print("Transcribed:", text)
 def vad_start():
     print("[VAD] Voice detected")
 def vad_stop():
     print("[VAD] Voice ended")
+    recorder.shutdown()
 if __name__ == '__main__':
     owwInit()
     sttInit()
     while True:
       if owwListen() == "WAKE":
-        recorder.text(process_text)
+        text = recorder.text()
+        if text:
+          print(text)
