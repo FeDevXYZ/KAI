@@ -1,7 +1,7 @@
 # Managing
-from main import bcolors, time, message, mode
 import subprocess
 import threading
+import time     # Wait funs
 # Data
 import csv
 import shutil
@@ -16,6 +16,18 @@ import asyncio
 # Audio
 import edge_tts
 import pygame
+
+class bcolors:
+  HEADER = '\033[95m'
+  OKBLUE = '\033[94m'
+  OKCYAN = '\033[96m'
+  OKGREEN = '\033[92m'
+  WARNING = '\033[93m'
+  FAIL = '\033[91m'
+  ENDC = '\033[0m'
+  BOLD = '\033[1m'
+  UNDERLINE = '\033[4m'
+  TIP = '\033[38;2;190;160;95m'
 
 sentences = []
 intents = []

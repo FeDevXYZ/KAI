@@ -4,8 +4,7 @@ from sys import dont_write_bytecode
 
 # IMPORTS
 import pyfiglet # Text art
-import time     # Wait funs
-import skills   # Real behavior
+from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
@@ -14,18 +13,6 @@ import threading # More operations at the same time
 import subprocess # Launch processes (oww)
 
 # VARIABLES AND CLASSES
-class bcolors:
-  HEADER = '\033[95m'
-  OKBLUE = '\033[94m'
-  OKCYAN = '\033[96m'
-  OKGREEN = '\033[92m'
-  WARNING = '\033[93m'
-  FAIL = '\033[91m'
-  ENDC = '\033[0m'
-  BOLD = '\033[1m'
-  UNDERLINE = '\033[4m'
-  TIP = '\033[38;2;190;160;95m'
-
 prompt = None
 name = None
 user = os.getenv("SUDO_USER")
@@ -79,21 +66,21 @@ def called():
       formula = "evening"
 
     if name is None: # First meet
-      skills.kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
+      kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.TIP+"💡 Change this later in settings")
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      name = str(skills.Kinput(bcolors.ENDC+"You can call me: "))
+      name = str(Kinput(bcolors.ENDC+"You can call me: "))
       time.sleep(0.8)
-      skills.kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
+      kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      prompt = skills.Kinput("").replace("▒@sk", "").strip()  # User sends here the intent
+      prompt = Kinput("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      prompt = skills.Kinput(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
-    if skills.actionChooser(prompt): lock = False; time.sleep(5); return True
+      prompt = Kinput(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
+    if actionChooser(prompt): lock = False; time.sleep(5); return True
     lock = False
     return False
   else:
@@ -102,19 +89,19 @@ def called():
 if __name__ == "__main__":
   uid = os.getenv("SUDO_UID")
   print("Indexing apps...")
-  skills.indexApps()
+  indexApps()
   print("App indexing done")
   time.sleep(0.4)
   print("Initiating skills...")
-  skills.skillsInit()
+  skillsInit()
   print("Skills initialization done.")
   time.sleep(0.4)
   print("Initiating ML model...")
-  skills.modelInit()
+  modelInit()
   print("Model initialization done.")
   time.sleep(0.4)
   print("Initiating audio mixer...")
-  skills.pygameInit()
+  pygameInit()
   print("Audio mixer initialization done.")
   for i in range(3):
     print("")
