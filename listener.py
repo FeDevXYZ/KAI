@@ -41,16 +41,17 @@ def sttInit():
     device="cpu",
     silero_deactivity_detection=True
   )
-def vad_start():
-    print("[VAD] Voice detected")
-def vad_stop():
-    print("[VAD] Voice ended")
-    recorder.shutdown()
+def main():
+  while True:
+    owwListen()
+    recorder.clear_audio_queue()
+    recorder.wait_audio()
+    recorder.continuous_listening = False
+    recorder.start_recording_on_voice_activity = False
+    text = recorder.transcribe()
+    if text:
+      print("Transcribed:", text)
 if __name__ == '__main__':
     owwInit()
     sttInit()
-    while True:
-      if owwListen() == "WAKE":
-        text = recorder.text()
-        if text:
-          print(text)
+    main()
