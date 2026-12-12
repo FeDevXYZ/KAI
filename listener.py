@@ -26,31 +26,28 @@ def owwListen():
       scores = owwModel.predict(frame)
       if scores[WAKE_KEY] > THRESHOLD:
         break
-  owwModel.reset()
+  owwModel.reset ()
   print("WAKE")
   return "WAKE"
 
 from RealtimeSTT import AudioToTextRecorder
-
+recorder = ""
+def sttInit():
+  global recorder
+  recorder = AudioToTextRecorder(
+    model="small",
+    language="en",
+    post_speech_silence_duration=0.8
+  )
 def process_text(text):
     print("Transcribed:", text)
-
 def vad_start():
     print("[VAD] Voice detected")
-
 def vad_stop():
     print("[VAD] Voice ended")
-
 if __name__ == '__main__':
-    recorder = AudioToTextRecorder(
-        model="small",
-        language="en",
-        silero_deactivity_detection=True,
-        post_speech_silence_duration=0.8,
-        use_extended_logging=True
-    )
-
-    print("Speak now!")
-
+    owwInit()
+    sttInit()
     while True:
+      if owwListen() == "WAKE":
         recorder.text(process_text)
