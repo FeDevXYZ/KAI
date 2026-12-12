@@ -5,39 +5,23 @@ warnings.filterwarnings(
   category=UserWarning
 )
 
-SAMPLE_RATE = 16000
-FRAME_SIZE = 1280
-WAKE_KEY = "hey_jarvis_v0.1"
-THRESHOLD = 0.5
-owwModel = ""
-# Open wake word and microphone
-import sounddevice as sd             # Microphone
-import openwakeword                  # Main lib
-from openwakeword.model import Model # ML model
-def owwInit():
-  global owwModel
-  paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
-  owwModel = Model(wakeword_model_paths=paths)
-def owwListen():
-  with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
-    while True:
-      data, overflowed = stream.read(FRAME_SIZE)
-      frame = data[:, 0]
-      scores = owwModel.predict(frame)
-      if scores[WAKE_KEY] > THRESHOLD:
-        break
-  owwModel.reset ()
-  print("WAKE")
-  return "WAKE"
-
-from RealtimeSTT import AudioToTextRecorder
+import openwakeword                  # Wake words
+from RealtimeSTT import AudioToTextRecorder # Main lib
+jarvis = [p for p in openwakeword.get_pretrained_model_paths("onnx") if "hey_jarvis" in p][0]
 recorder = ""
 def sttInit():
   global recorder
   recorder = AudioToTextRecorder(
+    wakeword_backend="oww",
+    openwakeword_model_paths=jarvis,
+    wake_words_sensitivity=0.35,
+    wake_word_buffer_duration=1.0,
     model="small",
     language="en",
-    post_speech_silence_duration=0.8
+    silero_deactivity_detection=True,
+    post_speech_silence_duration=0.8,
+    on_vad_start=vad_start,
+    on_vad_stop=vad_stop
   )
 def process_text(text):
     print("Transcribed:", text)
@@ -46,8 +30,7 @@ def vad_start():
 def vad_stop():
     print("[VAD] Voice ended")
 if __name__ == '__main__':
-    owwInit()
     sttInit()
     while True:
-      if owwListen() == "WAKE":
-        recorder.text(process_text)
+      print("Say the trained wake word and then speak.")
+      print(recorder.text())
