@@ -29,46 +29,28 @@ def owwListen():
   owwModel.reset()
   print("WAKE")
   return "WAKE"
-# Whisper and mic
-from faster_whisper import WhisperModel
-import webrtcvad
-import queue
-wspModel = None
-vad = webrtcvad.Vad()
-q = queue.Queue()
-block = []
-def whisperInit():
-  global wspModel
-  wspModel = WhisperModel("small", device="cpu", compute_type="int8")
-def whisperListen():
-  q.get_nowait() # clear buffer
-  fs, sample_rate = 16000, 16000
-  sd.default.samplerate = fs
-  sd.default.channels = 1
-  while True:
-    recording = sd.rec(480, samplerate=sample_rate, dtype="int16")
-    sd.wait()
-    if vad.is_speech(recording.tobytes(), sample_rate):
-      speech = sd.InputStream(blocksize=1280, dtype="int16", callback=recCallback)
-      speech.start()
-      while vad.is_speech(recording, sample_rate):
-        recording = sd.rec(480, samplerate=sample_rate, dtype="int16")
-        sd.wait()
-        block.append(q.get())
-      speech.stop()
-      speech.close()
-      segments, info = wspModel.transcribe(block, language="it", beam_size=5, vad_filter=True)
-      for s in segments:
-        print(f"[{s.start:.1f}s -> {s.end:.1f}s] {s.text}")
-      break
-def recCallback(indata, frames, time, status):
-  if status:
-    print(status)
-  q.put(indata.copy())
-if __name__ == "__main__":
-  owwInit()
-  whisperInit()
-  while True:
-    while owwListen() != "WAKE":
-      pass
-    whisperListen()
+
+from RealtimeSTT import AudioToTextRecorder
+
+def process_text(text):
+    print("Transcribed:", text)
+
+def vad_start():
+    print("[VAD] Voice detected")
+
+def vad_stop():
+    print("[VAD] Voice ended")
+
+if __name__ == '__main__':
+    recorder = AudioToTextRecorder(
+        model="small",
+        language="en",
+        silero_deactivity_detection=True,
+        post_speech_silence_duration=0.8,
+        use_extended_logging=True
+    )
+
+    print("Speak now!")
+
+    while True:
+        recorder.text(process_text)
