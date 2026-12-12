@@ -21,16 +21,22 @@ def sttInit():
     silero_deactivity_detection=True,
     post_speech_silence_duration=0.8,
     on_vad_start=vad_start,
-    on_vad_stop=vad_stop
+    on_vad_stop=vad_stop,
+    on_wakeword_detected=wakeword,
+    on_wakeword_timeout=wakewordTM,
+    wake_word_timeout=5.0
   )
 def process_text(text):
-    print("Transcribed:", text)
+  print("Transcribed:", text)
 def vad_start():
-    print("[VAD] Voice detected")
+  print("[VAD] Voice detected")
 def vad_stop():
-    print("[VAD] Voice ended")
+  print("[VAD] Voice ended")
+def wakeword():
+  print("WAKE")
+def wakewordTM():
+  print("WAKE_TM")
 if __name__ == '__main__':
     sttInit()
     while True:
-      print("Say the trained wake word and then speak.")
       print(recorder.text())
