@@ -120,8 +120,7 @@ def actionChooser(prompt):
   if ml_confidence < 0.60:
     kplay("I didn't understand.")
     print(f"{bcolors.WARNING}I didn't understand.{bcolors.ENDC}")
-    time.sleep(4)
-    kplay("What would you like to do today?")
+    time.sleep(2)
     return False
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
     while True:
@@ -135,7 +134,7 @@ def actionChooser(prompt):
         message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
         kplay(message)
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
-        print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. (WIP){bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
+        print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
         answer = Kinput()
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
@@ -180,19 +179,30 @@ def appSkill(intent, prediction):
   scores = sorted(unique.values(), key=lambda d: d["score"], reverse=True)[:3]
   if not scores or scores[0]["score"] < 80:
     return "missing APP"
-  executable = scores[0]["exec"].split()[0]
+
   opose = "open" if prediction == ["open_app"] else "close"
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
-      kplay(f"What app do you want to {opose}? {scores[0]["app"]} or {scores[1]["app"]}?")
-      answer = Kinput(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]["app"]}\n2. {scores[1]["app"]}{bcolors.ENDC}\n")
-      if answer == "1":
-        executable = scores[0]["exec"].split()[0]
-        break
-      elif answer == "2":
-        executable = scores[1]["exec"].split()[0]
-        break
-  appname = scores[0]["app"] if executable == scores[0]["exec"].split()[0] else scores[1]["app"]
+      conflApps = [scores[0]["app"], scores[1]["app"]]
+      kplay(f"What app do you want to {opose}? {scores[0]['app']} or {scores[1]['app']}?")
+      answer = Kinput(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]['app']}\n2. {scores[1]['app']}{bcolors.ENDC}\n")
+      fuzz = fuzzMatch(answer, conflApps)["sorted"]
+      if not fuzz or fuzz[0]["score"] < 70:
+        continue
+      if len(fuzz) > 1 and fuzz[0]["score"] - fuzz[1]["score"] < 10:
+        continue
+      selected = fuzz[0]["match"]
+      for a in apps:
+        if a["app"].lower() == selected:
+          scores[0] = {
+            "app": a["app"],
+            "exec": a["executable"],
+            "score": fuzz[0]["score"]
+          }
+          break
+      break
+  executable = scores[0]["exec"].split()[0]
+  appname = scores[0]["app"]
   # Choose sub-function
   if prediction == ["open_app"]:
     kplay(f"I'm opening {appname}")
