@@ -39,7 +39,8 @@ def sttInit():
     post_speech_silence_duration=0.8,
     compute_type="int8",
     device="cpu",
-    silero_deactivity_detection=True
+    silero_deactivity_detection=True,
+    spinner=False
   )
 def main():
   while True:

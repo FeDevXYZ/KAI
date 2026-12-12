@@ -1,6 +1,7 @@
 # Managing
 import subprocess
 import threading
+import queue
 import time     # Wait funs
 # Data
 import csv
@@ -34,6 +35,7 @@ intents = []
 model = ""
 message = ""
 mode = ""
+messages = queue.Queue()
 
 # Get data and fit model
 def modelInit():
@@ -88,20 +90,23 @@ async def _kplay(sentence):
   pygame.mixer.music.load(AUDIO_FILE)
   pygame.mixer.music.play()
 def Kinput(question):
-  global message
   if mode == "manual":
-    answer = input(question).strip()
-  elif message.strip():
-    print(question, end="", flush=True)
-    message = message.strip()
-    print(message)
-  return message
+    return input(question).strip()
+
+  print(question, end="", flush=True)
+  while True:
+    event, content = messages.get()
+    if event == "TEXT":
+      answer = content.strip()
+      print(answer)
+      return answer
 def saveMode(Intent=0,Mode="",Message=""):
   global mode, message
   if Intent == 1:
     mode = Mode
   if Intent == 2:
     message = Message
+    messages.put(("TEXT", Message))
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   answer = None

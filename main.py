@@ -4,7 +4,7 @@ from sys import dont_write_bytecode
 
 # IMPORTS
 import pyfiglet # Text art
-from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode
+from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
@@ -31,25 +31,23 @@ def bcolors_test(): # tests colors
   print(bcolors.ENDC)
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
-message = ""
-status = None
 def audioListen():
-  global status
-  global message
-  status = None
   test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
-  print(f"Welcome, {test.stdout.read()}")
-  result = subprocess.Popen([sys.executable, "-u", "./listener.py"], stdout=subprocess.PIPE, text=True)
-  while True:
-    message = ""
-    for line in result.stdout:
-      output = line.strip()
-      if output == "WAKE":
-        status = "WAKE"
-        return "WAKE"
-      else:
-        message = output
-        saveMode(2, "", message)
+  print(f"Welcome, {test.stdout.read().strip()}")
+  result = subprocess.Popen(
+    [sys.executable, "-u", "./listener.py"],
+    stdout=subprocess.PIPE,
+    text=True,
+    bufsize=1
+  )
+  for line in result.stdout:
+    output = line.strip()
+    if not output:
+      continue
+    if output == "WAKE":
+      messages.put(("WAKE", None))
+    else:
+      saveMode(2, "", output)
 
 lock = False
 def called():
@@ -111,19 +109,18 @@ if __name__ == "__main__":
   for i in range(3):
     print("")
   mode = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
-  while True:
-    if mode.lower() == "manual":
-      saveMode(1, "manual", "")
-      while True:
-        called()
-    else:
-      saveMode(1, "microphone", "")
-      print("Initialization of Microphone models...")
-      threading.Thread(target=audioListen, daemon=True).start()
-      print("Microphone models initialized.")
-      time.sleep(0.5)
-      print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone device might need a few seconds to boot up.{bcolors.ENDC}")
-      while not status:
-        pass
-      if status:
+  if mode.lower() == "manual":
+    saveMode(1, "manual", "")
+    while True:
+      called()
+  else:
+    saveMode(1, "microphone", "")
+    print("Initialization of Microphone models...")
+    threading.Thread(target=audioListen, daemon=True).start()
+    print("Microphone listener started.")
+    time.sleep(0.5)
+    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone could take some moments to be ready.{bcolors.ENDC}")
+    while True:
+      event, content = messages.get()
+      if event == "WAKE":
         called()
