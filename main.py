@@ -4,7 +4,7 @@ from sys import dont_write_bytecode
 
 # IMPORTS
 import pyfiglet # Text art
-from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser
+from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
@@ -45,6 +45,7 @@ def audioListen():
         called()
       else:
         message = output
+        saveMode(2, "", message)
 
 lock = False
 def called():
@@ -107,9 +108,11 @@ if __name__ == "__main__":
     print("")
   mode = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
   if mode.lower() == "manual":
+    saveMode(1, "manual", "")
     while True:
       called()
   else:
+    saveMode(1, "microphone", "")
     print("Initialization of Microphone models...")
     threading.Thread(target=audioListen, daemon=True).start()
     print("Microphone models initialized.")

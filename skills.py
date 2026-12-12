@@ -32,6 +32,8 @@ class bcolors:
 sentences = []
 intents = []
 model = ""
+message = ""
+mode = ""
 
 # Get data and fit model
 def modelInit():
@@ -93,6 +95,12 @@ def Kinput(question):
     print(question, end='')
     print(message)
     return message
+def saveMode(Intent=0,Mode="",Message=""):
+  global mode, message
+  if Intent == 1:
+    mode = Mode
+  if Intent == 2:
+    message = Message
 # ACTION CHOOSER - SKILL ROUTER
 def actionChooser(prompt):
   answer = None
