@@ -2,6 +2,7 @@
 import subprocess
 import threading
 import queue
+import requests
 import time     # Wait funs
 # Data
 import csv
@@ -92,9 +93,10 @@ async def _kplay(sentence):
 def Kinput(question):
   if mode == "manual":
     return input(question).strip()
-
   print(question, end="", flush=True)
   while True:
+    requests.get("http://127.0.0.1:9001/requestAudio/")
+    time.sleep(0.5)
     event, content = messages.get()
     if event == "TEXT":
       answer = content.strip()

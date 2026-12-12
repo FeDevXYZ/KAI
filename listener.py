@@ -1,9 +1,22 @@
+import threading
 import warnings
+from flask import Flask
 warnings.filterwarnings(
   action="ignore",
   message="Specified provider 'CUDAExecutionProvider'",
   category=UserWarning
 )
+app = Flask(__name__)
+
+audioRequested = False
+@app.route('/requestAudio/', methods=['GET'])
+def requestAudio():
+    global audioRequested
+    if not audioRequested:
+      audioRequested = True
+      return "Accepted", 202
+    else:
+      return "Rejected", 202
 
 SAMPLE_RATE = 16000
 FRAME_SIZE = 1280
@@ -19,14 +32,17 @@ def owwInit():
   paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
   owwModel = Model(wakeword_model_paths=paths)
 def owwListen():
+  global audioRequested
   with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
-    while True:
+    while not audioRequested:
       data, overflowed = stream.read(FRAME_SIZE)
       frame = data[:, 0]
       scores = owwModel.predict(frame)
       if scores[WAKE_KEY] > THRESHOLD:
         break
   owwModel.reset()
+  if audioRequested:
+    return
   print("WAKE")
   return "WAKE"
 from RealtimeSTT import AudioToTextRecorder
@@ -42,17 +58,26 @@ def sttInit():
     silero_deactivity_detection=True,
     spinner=False
   )
+def audioRequest():
+  global audioRequested
+  recorder.clear_audio_queue()
+  recorder.wait_audio()
+  recorder.continuous_listening = False
+  recorder.start_recording_on_voice_activity = False
+  text = recorder.transcribe()
+  if text:
+    print(text)
+  audioRequested = False
+def appRun():
+  app.run("127.0.0.1", 9001)
 def main():
   while True:
-    owwListen()
-    recorder.clear_audio_queue()
-    recorder.wait_audio()
-    recorder.continuous_listening = False
-    recorder.start_recording_on_voice_activity = False
-    text = recorder.transcribe()
-    if text:
-      print(text)
+    if not audioRequested:
+      owwListen()
+    else:
+      audioRequest()
 if __name__ == '__main__':
+    threading.Thread(target=appRun, daemon=True).start()
     owwInit()
     sttInit()
     main()
