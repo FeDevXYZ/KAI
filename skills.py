@@ -18,7 +18,6 @@ import asyncio
 # Audio
 import edge_tts
 import pygame
-from mutagen.mp3 import MP3
 
 class bcolors:
   HEADER = '\033[95m'
@@ -88,8 +87,8 @@ async def _kplay(sentence):
   await result.save(AUDIO_FILE)
   pygame.mixer.music.load(AUDIO_FILE)
   pygame.mixer.music.play()
-  audio = MP3(AUDIO_FILE)
-  time.sleep(audio.info.lenght())
+  while pygame.mixer.music.get_busy():
+    time.sleep(0.1)
 def Kinput(question):
   if mode == "manual":
     return input(question).strip()
