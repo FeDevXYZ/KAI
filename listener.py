@@ -77,7 +77,7 @@ def main():
     else:
       audioRequest()
 if __name__ == '__main__':
-    threading.Thread(target=appRun, daemon=True).start()
+    threading.Thread(target=appRun, daemon=True, stdout=None).start()
     owwInit()
     sttInit()
     main()
