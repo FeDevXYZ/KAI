@@ -90,7 +90,7 @@ def called():
     return False
 
 if __name__ == "__main__":
-  uid = os.getenv("SUDO_UID")
+  subprocess.run(["pkill","-9","-f","listener.py"])
   print("Indexing apps...")
   indexApps()
   print("App indexing done")
