@@ -1,6 +1,11 @@
 import threading
 import warnings
 from flask import Flask
+import logging
+import flask.cli
+
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
+flask.cli.show_server_banner = lambda *args: None
 warnings.filterwarnings(
   action="ignore",
   message="Specified provider 'CUDAExecutionProvider'",
@@ -77,7 +82,7 @@ def main():
     else:
       audioRequest()
 if __name__ == '__main__':
-    threading.Thread(target=appRun, daemon=True, stdout=None).start()
+    threading.Thread(target=appRun, daemon=True).start()
     owwInit()
     sttInit()
     main()
