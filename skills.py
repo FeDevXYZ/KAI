@@ -18,6 +18,7 @@ import asyncio
 # Audio
 import edge_tts
 import pygame
+from mutagen.mp3 import MP3
 
 class bcolors:
   HEADER = '\033[95m'
@@ -81,15 +82,14 @@ def pygameInit():
   pygame.init()
   pygame.mixer.init()
 def kplay(sentence):
-  threading.Thread(
-    target=lambda: asyncio.run(_kplay(sentence)),
-    daemon=True
-  ).start()
+  asyncio.run(_kplay(sentence))
 async def _kplay(sentence):
   result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
   await result.save(AUDIO_FILE)
   pygame.mixer.music.load(AUDIO_FILE)
   pygame.mixer.music.play()
+  audio = MP3(AUDIO_FILE)
+  time.sleep(audio.info.lenght())
 def Kinput(question):
   if mode == "manual":
     return input(question).strip()
