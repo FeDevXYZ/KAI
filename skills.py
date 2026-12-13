@@ -117,8 +117,8 @@ def actionChooser(prompt):
   print(f"DEBUG ! The ML model prediction is {ml_prediction}, with a confidence of {ml_confidence}%.")
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_confidence < 0.60:
-    kplay("I didn't understand.")
     print(f"{bcolors.WARNING}I didn't understand.{bcolors.ENDC}")
+    kplay("I didn't understand.")
     time.sleep(2)
     return False
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
@@ -131,10 +131,10 @@ def actionChooser(prompt):
         return True
       elif outcome == "missing APP":
         message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
-        kplay(message)
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
         print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
-        answer = Kinput()
+        kplay(message)
+        answer = Kinput("")
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
         return False
@@ -183,8 +183,9 @@ def appSkill(intent, prediction):
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
       conflApps = [scores[0]["app"], scores[1]["app"]]
+      print(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]['app']}\n2. {scores[1]['app']}{bcolors.ENDC}\n", end="", flush=True)
       kplay(f"What app do you want to {opose}? {scores[0]['app']} or {scores[1]['app']}?")
-      answer = Kinput(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]['app']}\n2. {scores[1]['app']}{bcolors.ENDC}\n")
+      answer = Kinput("")
       fuzz = fuzzMatch(answer, conflApps)["sorted"]
       if not fuzz or fuzz[0]["score"] < 70:
         continue
@@ -226,9 +227,9 @@ def openApplication(app):
 # Subfunction of appSkill - Closes passed app
 def closeApplication(app):
   if shutil.which(app) is None:
-    kplay("An error occurred. Please report this on Github.")
     print(
       f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
+    kplay("An error occurred. Please report this on Github.")
     return False
   subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
   print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")

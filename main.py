@@ -69,15 +69,15 @@ def called():
       formula = "evening"
 
     if name is None: # First meet
-      kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.TIP+"💡 Change this later in settings")
+      kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       name = str(Kinput(bcolors.ENDC+"You can call me: "))
       time.sleep(0.8)
-      kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
+      kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       prompt = Kinput("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
