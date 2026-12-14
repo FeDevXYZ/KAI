@@ -71,7 +71,7 @@ def called():
     if name is None: # First meet
       print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
       print(bcolors.TIP+"💡 Change this later in settings")
-      kplay(f"Good {formula}. This is our first time talking together. May I know your name?")
+      kplay(f"Good {formula}. This is our first time talking together. May I know your name?", audio="startup", wait=True)
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       name = str(Kinput(bcolors.ENDC+"You can call me: "))

@@ -130,7 +130,7 @@ def actionChooser(prompt):
   print(f"DEBUG ! {bcolors.WARNING}You wrote '{prompt}'{bcolors.ENDC}")
   if ml_confidence < 0.60:
     print(f"{bcolors.WARNING}I didn't understand.{bcolors.ENDC}")
-    kplay("I didn't understand.")
+    kplay("I didn't understand.", "error", True)
     time.sleep(2)
     return False
   if ml_prediction == ["open_app"] or ml_prediction == ["close_app"]: # Route to skill
@@ -145,7 +145,7 @@ def actionChooser(prompt):
         message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
         print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
-        kplay(message)
+        kplay(message, "error", True)
         answer = Kinput("")
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
@@ -217,12 +217,12 @@ def appSkill(intent, prediction):
   appname = scores[0]["app"]
   # Choose sub-function
   if prediction == ["open_app"]:
-    kplay(f"I'm opening {appname}")
+    kplay(f"I'm opening {appname}", "success", True)
     if openApplication(executable):
       return True
     return False
   elif prediction == ["close_app"]:
-    kplay(f"I'm closing {appname}")
+    kplay(f"I'm closing {appname}", "success", True)
     if closeApplication(executable):
       return True
     return False
@@ -241,7 +241,7 @@ def closeApplication(app):
   if shutil.which(app) is None:
     print(
       f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
-    kplay("An error occurred. Please report this on Github.")
+    kplay("An error occurred. Please report this on Github.", "error", True)
     return False
   subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
   print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
