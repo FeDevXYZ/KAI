@@ -74,7 +74,7 @@ def called():
       kplay(f"Good {formula}. This is our first time talking together. May I know your name?", audio="startup", wait=True)
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      name = str(Kinput(bcolors.ENDC+"You can call me: "))
+      name = str(Kinput(bcolors.ENDC+"You can call me: ")).replace('.','').replace(',','')
       time.sleep(0.8)
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
