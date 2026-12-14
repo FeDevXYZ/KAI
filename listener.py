@@ -1,3 +1,4 @@
+import sys
 import threading
 import warnings
 from flask import Flask
@@ -28,6 +29,7 @@ FRAME_SIZE = 1280
 WAKE_KEY = "hey_jarvis_v0.1"
 THRESHOLD = 0.5
 owwModel = ""
+micAnnounced = False
 # Open wake word and microphone
 import sounddevice as sd             # Microphone
 import openwakeword                  # Main lib
@@ -37,10 +39,13 @@ def owwInit():
   paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
   owwModel = Model(wakeword_model_paths=paths)
 def owwListen():
-  global audioRequested
+  global audioRequested, micAnnounced
   with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
     while not audioRequested:
       data, overflowed = stream.read(FRAME_SIZE)
+      if not micAnnounced:
+        print("Microphone ready, say the wake word.", file=sys.stderr, flush=True)
+        micAnnounced = True
       frame = data[:, 0]
       scores = owwModel.predict(frame)
       if scores[WAKE_KEY] > THRESHOLD:
