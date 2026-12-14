@@ -60,7 +60,7 @@ recorder = ""
 def sttInit():
   global recorder
   recorder = AudioToTextRecorder(
-    model="small",
+    model="tiny.en",
     language="en",
     post_speech_silence_duration=0.8,
     compute_type="int8",
