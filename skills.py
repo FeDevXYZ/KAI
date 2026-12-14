@@ -144,12 +144,18 @@ def actionChooser(prompt):
         return True
       elif outcome == "missing APP":
         message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
+        cancelWords = ["cancel", "cancel it", "cancel that", "nevermind", "never mind",
+                        "stop", "abort", "quit", "exit", "forget it",
+                        "forget about it", "no thanks", "nothing", "leave it", "drop it",
+                        "dismiss", "skip", "go back", "don't do it", "not now"]
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
         print(f"{bcolors.TIP}Say 'Cancel.' or 'Nevermind.' and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
         kplay(message, "error", True)
         answer = Kinput("")
-        if answer == "Cancel." or answer == "Nevermind.":
-          return
+        if fuzzMatch(answer, cancelWords)["sorted"][0]["score"] > 80:
+          print(f"{bcolors.WARNING}Cancelling operation.{bcolors.ENDC}")
+          kplay("Cancelling operation.")
+          return True
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
         return False
