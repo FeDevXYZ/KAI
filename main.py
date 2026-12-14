@@ -9,6 +9,8 @@ import termios  # Flush buffer
 import datetime # What time is it?
 import threading # More operations at the same time
 import subprocess # Launch processes (oww)
+import json     # Saves (name)
+from pathlib import Path
 
 # VARIABLES AND CLASSES
 prompt = None
@@ -29,6 +31,17 @@ def bcolors_test(): # tests colors
   print(bcolors.ENDC)
   print(bcolors.BOLD + "BOLD")
   print(bcolors.UNDERLINE + "UNDERLINE")
+
+CONFIG = Path.home() / ".config" / "kai" / "config.json"
+def loadName():
+  try:
+    return json.loads(CONFIG.read_text()).get("name") or None
+  except (FileNotFoundError, json.JSONDecodeError):
+    return None
+def saveName(name):
+  CONFIG.parent.mkdir(parents=True, exist_ok=True)
+  CONFIG.write_text(json.dumps({"name": name}))
+
 def audioListen():
   test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read().strip()}")
@@ -50,7 +63,7 @@ def audioListen():
 lock = False
 def called():
   global name, prompt, lock
-
+  name = loadName()
   if not lock:
     lock = True
     clear()
@@ -73,6 +86,7 @@ def called():
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       name = str(Kinput(bcolors.ENDC+"You can call me: ")).replace('.','').replace(',','')
+      saveName(name)
       time.sleep(0.8)
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
@@ -80,7 +94,7 @@ def called():
       prompt = Kinput("").replace("▒@sk", "").strip()  # User sends here the intent
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
-      prompt = Kinput(f"{bcolors.WARNING}What would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
+      prompt = Kinput(f"{bcolors.WARNING}Hello {name}, what would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
     if actionChooser(prompt): lock = False; time.sleep(5); return True
     lock = False
     return False
