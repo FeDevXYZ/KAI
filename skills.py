@@ -233,7 +233,7 @@ def openApplication(app):
   if shutil.which(app) is None:
     print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
-  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
   print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
   return True
 # Subfunction of appSkill - Closes passed app
