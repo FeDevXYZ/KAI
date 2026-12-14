@@ -143,9 +143,11 @@ def actionChooser(prompt):
       elif outcome == "missing APP":
         message = "I couldn't find that app. What app do you want to open?" if ml_prediction == ["open_app"] else "I couldn't find that app, what app do you want to close?"
         print(f"{bcolors.WARNING}{message}{bcolors.ENDC}")
-        print(f"{bcolors.TIP}Say that you aren't interested anymore and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
+        print(f"{bcolors.TIP}Say 'Cancel.' or 'Nevermind.' and KAI will cancel the operation. {bcolors.ENDC}") # DEV NOTE: Fit another ML model with casual interactions for cases like these
         kplay(message, "error", True)
         answer = Kinput("")
+        if answer == "Cancel." or answer == "Nevermind.":
+          return
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
         return False
