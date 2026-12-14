@@ -109,6 +109,8 @@ def Kinput(question):
     time.sleep(0.5)
     event, content = messages.get()
     if event == "TEXT":
+      if content == "EMPTY":
+        continue
       answer = content.strip()
       print(answer)
       return answer

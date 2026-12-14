@@ -75,8 +75,10 @@ def audioRequest():
   recorder.continuous_listening = False
   recorder.start_recording_on_voice_activity = False
   text = recorder.transcribe()
-  if text:
+  if text.strip():
     print(text)
+  else:
+    print('EMPTY')
   audioRequested = False
 def appRun():
   app.run("127.0.0.1", 9001)
