@@ -1,6 +1,5 @@
 # Managing
 import subprocess
-import threading
 import queue
 import requests
 import time     # Wait funs

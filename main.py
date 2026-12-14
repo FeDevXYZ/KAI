@@ -1,7 +1,5 @@
 # Hey KAI!
 # Voice assistant for PCs
-from sys import dont_write_bytecode
-
 # IMPORTS
 import pyfiglet # Text art
 from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages
