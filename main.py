@@ -81,12 +81,22 @@ def called():
 
     if name is None: # First meet
       print(bcolors.WARNING+f"Good {formula}. This is our first time talking together. May I know your name?")
-      print(bcolors.TIP+"💡 Change this later in settings")
       kplay(f"Good {formula}. This is our first time talking together. May I know your name?", audio="startup", wait=True)
       time.sleep(0.5)
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       name = str(Kinput(bcolors.ENDC+"You can call me: ")).replace('.','').replace(',','')
       saveName(name)
+      while True:
+        print(bcolors.WARNING + f"Your name is {name}, correct?"+bcolors.ENDC)
+        kplay(f"Your name is {name}, correct?")
+        answer = str(Kinput(bcolors.ENDC + "Yes/No | ")).replace('.', '').replace(',', '')
+        if answer.lower() == "no":
+          print(bcolors.WARNING + f"I am sorry. What should I call you?" + bcolors.ENDC)
+          kplay(f"I am sorry, what should I call you?")
+          name = str(Kinput(bcolors.ENDC+"You can call me: ")).replace('.','').replace(',','')
+        elif answer.lower() == "yes":
+          break
+      termios.tcflush(sys.stdin, termios.TCIFLUSH)
       time.sleep(0.8)
       print(bcolors.WARNING+f"Hello {name}, nice to meet you. What would you like to do today?"+bcolors.ENDC)
       kplay(f"Hello {name}, nice to meet you. What would you like to do today?")
