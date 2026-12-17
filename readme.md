@@ -1,17 +1,17 @@
 
 ## Table of contents
-#### [👋 Introduction](#Hey-KAI!)
-#### [📒 Features](#Features)
-#### [🕛 What works now](#What-works-now?)
-#### [⚙️ Included skills behaviors](#Included-skills-behaviors)
-- [Application skill](#Application-skill)
-#### [⬇️ Installing and running](#Installing-and-running)
-#### [💻 Compatibility](#Compatibility)
-#### [🧱 Architecture](#Architecture)
-- [How to make new skills](#How-to-make-new-skills)
-#### [ℹ️ Other info](#Other-info)
-- [Network requirements](#Network-requirements)
-- [Privacy information](#Privacy-information)
+#### [👋 Introduction](#hey-kai)
+#### [📒 Features](#features)
+#### [🕛 What works now](#what-works-now)
+#### [⚙️ Included skills behaviors](#included-skills-behaviors)
+- [Application skill](#application-skill)
+#### [⬇️ Installing and running](#installing-and-running)
+#### [💻 Compatibility](#compatibility)
+#### [🧱 Architecture](#architecture)
+- [How to make new skills](#how-to-make-new-skills)
+#### [ℹ️ Other info](#other-info)
+- [Network requirements](#network-requirements)
+- [Privacy information](#privacy-information)
 
 *Every info below is updated to version v1.0*.
 
