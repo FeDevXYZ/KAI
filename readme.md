@@ -13,6 +13,7 @@
 - [Network requirements](#network-requirements)
 - [Privacy information](#privacy-information)
 
+You are currently in the *KAI: base version* on branch ```main```. If you want to follow developing process and get the latest version of KAI, take a look at *KAI: enhanced*, on branch ```enhanced```
 *Every info below is updated to version v1.0*.
 # 
 ![Logo](docs/logo.png)
