@@ -57,6 +57,7 @@ def modelInit():
 # Mother function where all the skills will be initialized
 def skillsInit():
   init_appSkill()
+  init_mediaSkill()
 # Other functions
 def fuzzMatch(parameter, matches):
   words = parameter.lower().split()
@@ -257,3 +258,8 @@ def closeApplication(app):
   subprocess.run(["pkill", "-TERM", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
   print(f"{bcolors.TIP}{app} closed.{bcolors.ENDC}")
   return True
+
+
+def init_mediaSkill():
+  if shutil.which("pactl") is None:
+    raise ModuleNotFoundError(1, "Service 'pactl' not found. Install it and retry. If issue persist, open an issue on Github")
