@@ -1,0 +1,65 @@
+name: Build CachyOS release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the Linux build to (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install system audio libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libasound2-dev libportaudio2
+
+      - name: Install project dependencies and PyInstaller
+        run: |
+          uv sync --frozen --no-install-project
+          uv pip install --python .venv/bin/python pyinstaller
+
+      - name: Build Linux application and listener
+        run: |
+          uv run --no-sync python -m PyInstaller \
+            --clean --noconfirm --onedir --name kai-linux \
+            --add-data "data.csv:." \
+            --add-data "sounds:sounds" \
+            main.py
+          uv run --no-sync python -m PyInstaller \
+            --clean --noconfirm --onefile --name listener-linux \
+            --collect-all RealtimeSTT \
+            --collect-all openwakeword \
+            --distpath dist/kai-linux \
+            --workpath build/listener \
+            listener.py
+
+      - name: Package CachyOS build
+        run: tar -czf kai-linux-cachyos.tar.gz -C dist kai-linux
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" kai-linux-cachyos.tar.gz --clobber

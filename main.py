@@ -45,8 +45,14 @@ def saveName(name):
 def audioListen():
   test = subprocess.Popen(["whoami"], stdout=subprocess.PIPE, text=True)
   print(f"Welcome, {test.stdout.read().strip()}")
+  if getattr(sys, "frozen", False):
+    listener = Path(sys.executable).with_name("listener-linux")
+    command = [str(listener)]
+  else:
+    listener = Path(__file__).resolve().with_name("listener.py")
+    command = [sys.executable, "-u", str(listener)]
   result = subprocess.Popen(
-    [sys.executable, "-u", "./listener.py"],
+    command,
     stdout=subprocess.PIPE,
     text=True,
     bufsize=1
