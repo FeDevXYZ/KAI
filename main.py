@@ -57,6 +57,7 @@ def audioListen():
     text=True,
     bufsize=1
   )
+
   for line in result.stdout:
     output = line.strip()
     if not output:
@@ -146,8 +147,7 @@ if __name__ == "__main__":
     print("Initialization of Microphone models...")
     threading.Thread(target=audioListen, daemon=True).start()
     print("Microphone listener started.")
-    time.sleep(0.5)
-    print(f"{bcolors.TIP}{bcolors.UNDERLINE}The microphone could take some moments to be ready.{bcolors.ENDC}")
+    print("Waiting for microphone to boot...")
     while True:
       event, content = messages.get()
       if event == "WAKE":
