@@ -15,7 +15,8 @@ dependencies = [
     "pyxdg==0.28",
     "pyfiglet==1.0.4",
     "torch",
-    "torchaudio"
+    "torchaudio",
+    "faster-whisper>=1.2.1",
 ]
 
 [[tool.uv.index]]
