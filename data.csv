@@ -80,3 +80,44 @@ I need this app closed,close_app
 close the running application,close_app
 quit the running program,close_app
 terminate the running app,close_app
+play the music,media_control
+please play some music,media_control
+can you resume the song,media_control
+could you continue playing the music,media_control
+I want to resume the music,media_control
+unpause the song,media_control
+start playing the music,media_control
+pause the music,media_control
+please pause the song,media_control
+can you pause the track,media_control
+could you stop the music,media_control
+I want to pause the playback,media_control
+hold the music for a second,media_control
+stop playing the song,media_control
+skip this song,media_control
+play the next track,media_control
+can you skip to the next song,media_control
+please go to the next track,media_control
+I want to hear the next song,media_control
+next song please,media_control
+go back to the previous song,media_control
+play the previous track,media_control
+can you go back a song,media_control
+please play the last song,media_control
+I need the previous track,media_control
+turn the volume up,media_control
+please make it louder,media_control
+can you increase the volume,media_control
+could you raise the music volume,media_control
+I want the volume up,media_control
+turn the volume down,media_control
+please make it quieter,media_control
+can you decrease the volume,media_control
+could you lower the music volume,media_control
+I want the volume down,media_control
+mute the music,media_control
+unmute the sound,media_control
+pause the music please,media_control
+skip to the next song please,media_control
+hey turn it down a bit,media_control
+turn the music up a bit,media_control
