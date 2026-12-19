@@ -14,6 +14,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from thefuzz import fuzz
 import asyncio
+from pathlib import Path
 # Audio
 import edge_tts
 import pygame
@@ -36,6 +37,7 @@ model = ""
 message = ""
 mode = ""
 messages = queue.Queue()
+RESOURCE_DIR = Path(__file__).resolve().parent
 
 # Get data and fit model
 def modelInit():
@@ -45,7 +47,7 @@ def modelInit():
     ("classifier", LogisticRegression())
   ])
   # Save sentences and intents to respective lists
-  with open("data.csv", "r") as file:
+  with (RESOURCE_DIR / "data.csv").open("r") as file:
     reader = csv.DictReader(file)
     for row in reader:
       sentences.append(row["sentence"])
@@ -76,10 +78,10 @@ def fuzzMatch(parameter, matches):
   }
 AUDIO_FILE = "file.mp3"
 sounds = {
-  "startup": "sounds/startup.mp3",
-  "recording": "sounds/recording.mp3",
-  "error": "sounds/error.mp3",
-  "success": "sounds/success.mp3"
+  "startup": str(RESOURCE_DIR / "sounds" / "startup.mp3"),
+  "recording": str(RESOURCE_DIR / "sounds" / "recording.mp3"),
+  "error": str(RESOURCE_DIR / "sounds" / "error.mp3"),
+  "success": str(RESOURCE_DIR / "sounds" / "success.mp3")
 }
 def pygameInit():
   pygame.mixer.pre_init(44100, -16, 2, 1024)

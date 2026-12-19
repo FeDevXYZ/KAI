@@ -51,8 +51,8 @@ You can always use KAI, even when offline. You only need a Wi-Fi connection at s
 ## Installing and running
 
 1. Go to the releases page
-2. Download the .exe or linux file
-3. Run the .exe or linux file
+2. Download the Windows executable or `kai-linux-cachyos.tar.gz`
+3. On Linux, extract the archive and run `./kai-linux` from the extracted `kai-linux` directory
 
 ### Compile from the source
 Make sure you have all the dependencies listed in [pyproject.toml](https://github.com/FeDevXYZ/KAI/blob/main/pyproject.toml).
