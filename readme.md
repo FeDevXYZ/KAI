@@ -14,7 +14,7 @@
 - [Privacy information](#privacy-information)
 
 *Every info below is updated to version v1.0*.
-
+# 
 ![Logo](docs/logo.png)
 
 # Hey KAI!
