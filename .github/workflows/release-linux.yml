@@ -33,11 +33,11 @@ jobs:
       - name: Install system audio libraries
         run: |
           sudo apt-get update
-          sudo apt-get install --yes libasound2-dev libportaudio2
+          sudo apt-get install --yes libasound2-dev portaudio19-dev
  
       - name: Install project dependencies and PyInstaller
         run: |
-          uv sync --frozen --no-install-project
+          uv sync --locked --no-install-project
           uv pip install --python .venv/bin/python pyinstaller
  
       - name: Build Linux application and listener
