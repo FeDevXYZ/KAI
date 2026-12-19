@@ -16,7 +16,8 @@ dependencies = [
     "pyfiglet==1.0.4",
     "faster-whisper",
     "torch",
-    "torchaudio"
+    "torchaudio",
+    "faster-whisper>=1.2.1",
 ]
 
 [dependency-groups]
