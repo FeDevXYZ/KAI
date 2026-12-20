@@ -66,9 +66,9 @@ jobs:
         run: |
           test -x dist/kai-linux/kai-linux
           test -x dist/kai-linux/listener-linux
-          test -f dist/kai-linux/data.csv
-          test -d dist/kai-linux/sounds
-          test -f dist/kai-linux/sounds/startup.mp3
+          test -f dist/kai-linux/_internal/data.csv
+          test -d dist/kai-linux/_internal/sounds
+          test -f dist/kai-linux/_internal/sounds/startup.mp3
 
       - name: Package CachyOS build
         run: tar -czf kai-linux-cachyos.tar.gz -C dist kai-linux
