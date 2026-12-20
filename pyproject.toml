@@ -14,8 +14,14 @@ dependencies = [
     "thefuzz==0.22.1",
     "pyxdg==0.28",
     "pyfiglet==1.0.4",
+    "faster-whisper",
     "torch",
     "torchaudio"
+]
+
+[dependency-groups]
+build = [
+    "pyinstaller"
 ]
 
 [[tool.uv.index]]

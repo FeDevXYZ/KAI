@@ -1,5 +1,5 @@
 name: Build CachyOS release
- 
+
 on:
   release:
     types: [published]
@@ -9,10 +9,10 @@ on:
         description: "Release tag to attach the Linux build to (e.g. v1.0.0)"
         required: true
         type: string
- 
+
 permissions:
   contents: write
- 
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -21,46 +21,60 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
- 
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
- 
+
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
- 
+
       - name: Install system audio libraries
         run: |
           sudo apt-get update
           sudo apt-get install --yes libasound2-dev portaudio19-dev
- 
-      - name: Install project dependencies and PyInstaller
+
+      - name: Install locked project and build dependencies
+        run: uv sync --locked --no-install-project --group build
+
+      - name: Verify runtime imports
         run: |
-          uv sync --locked --no-install-project
-          uv pip install --python .venv/bin/python pyinstaller
- 
-      - name: Build Linux application and listener
+          uv run --no-sync python -c "import edge_tts, faster_whisper, flask, openwakeword, pyfiglet, pygame, sounddevice, sklearn; from RealtimeSTT import AudioToTextRecorder; print('Runtime imports OK')"
+
+      - name: Build Linux application
         run: |
           uv run --no-sync python -m PyInstaller \
             --clean --noconfirm --onedir --name kai-linux \
+            --collect-all pyfiglet \
             --add-data "data.csv:." \
             --add-data "sounds:sounds" \
             main.py
+
+      - name: Build microphone listener
+        run: |
           uv run --no-sync python -m PyInstaller \
             --clean --noconfirm --onefile --name listener-linux \
             --collect-all RealtimeSTT \
+            --collect-all faster_whisper \
             --collect-all openwakeword \
             --distpath dist/kai-linux \
             --workpath build/listener \
             listener.py
- 
+
+      - name: Verify build artifacts
+        run: |
+          test -x dist/kai-linux/kai-linux
+          test -x dist/kai-linux/listener-linux
+          test -f dist/kai-linux/data.csv
+          test -d dist/kai-linux/sounds
+          test -f dist/kai-linux/sounds/startup.mp3
+
       - name: Package CachyOS build
         run: tar -czf kai-linux-cachyos.tar.gz -C dist kai-linux
- 
+
       - name: Upload to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: gh release upload "$TAG" kai-linux-cachyos.tar.gz --clobber
- 
