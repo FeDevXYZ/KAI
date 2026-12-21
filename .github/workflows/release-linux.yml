@@ -54,13 +54,10 @@ jobs:
       - name: Build microphone listener
         run: |
           uv run --no-sync python -m PyInstaller \
-            --clean --noconfirm --onefile --name listener-linux \
-            --collect-all RealtimeSTT \
-            --collect-all faster_whisper \
-            --collect-all openwakeword \
+            --clean --noconfirm \
             --distpath dist/kai-linux \
             --workpath build/listener \
-            listener.py
+            listener.spec
 
       - name: Verify build artifacts
         run: |
