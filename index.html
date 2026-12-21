@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KAI</title>
+</head>
+<body>
+  <div class="orb-container">
+    <div class="background1"></div>
+    <div class="background2"></div>
+  </div>
+</body>
+<style>
+    body {
+        position: relative;
+    }
+    .orb-container {
+        border-radius: 50%;
+        overflow: hidden;
+        width: 60px;
+        height: 60px;
+        position: relative;
+    }
+  .background1{
+      border-radius: 50%;
+      background: conic-gradient(#ffd861, #ffe88a, #fff1c8, #f4e8ba);
+      opacity: 50%;
+      transform: rotate(20deg);
+      animation: spin 2s ease-in-out infinite alternate;
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      filter: blur(10px);
+  }
+  .background2{
+      border-radius: 50%;
+      background: conic-gradient(#f4e8ba, #ffd861, #dabc5f,  #ffe88a);
+      opacity: 75%;
+      animation: spin 2s ease-in-out infinite alternate;
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      filter: blur(10px);
+  }
+  @keyframes spin {
+      to {
+          transform: rotate(360deg);
+      }
+  }
+  @keyframes spin-slow {
+      to {
+          transform: rotate(0deg);
+      }
+  }
+</style>
+</html>
