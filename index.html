@@ -16,6 +16,7 @@
       <div class="mouth">
     </div>
   </div>
+  </div>
 </body>
 <style>
     body {
@@ -48,13 +49,14 @@
         height: 16px;
         background: black;
         border-radius: 50%;
+        animation: slow-hover 2s ease-in-out infinite alternate;
     }
   .background1{
       border-radius: 50%;
       background: conic-gradient(#ffd861, #ffe88a, #fff1c8, #f4e8ba);
       opacity: 50%;
       transform: rotate(20deg);
-      animation: spin 2s ease-in-out infinite alternate;
+      animation: spin 1s ease-in-out infinite alternate;
       position: absolute;
       width: 100px;
       height: 100px;
@@ -70,6 +72,9 @@
       height: 100px;
       filter: blur(10px);
   }
+  .eye2{
+      transform: translateY(-1px)
+  }
   @keyframes spin {
       to {
           transform: rotate(360deg);
@@ -78,6 +83,11 @@
   @keyframes spin-slow {
       to {
           transform: rotate(0deg);
+      }
+  }
+  @keyframes slow-hover {
+      to {
+          transform: translateY(2px)
       }
   }
 </style>
