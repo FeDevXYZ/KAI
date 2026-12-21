@@ -8,6 +8,13 @@
   <div class="orb-container">
     <div class="background1"></div>
     <div class="background2"></div>
+    <div class="face">
+      <div class="eyes">
+        <div class="eye1"></div>
+        <div class="eye2"></div>
+      </div>
+      <div class="mouth">
+    </div>
   </div>
 </body>
 <style>
@@ -23,6 +30,24 @@
         width: 60px;
         height: 60px;
         position: relative;
+    }
+    .face{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .eyes{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .eye1, .eye2{
+        width: 8px;
+        height: 16px;
+        background: black;
+        border-radius: 50%;
     }
   .background1{
       border-radius: 50%;
