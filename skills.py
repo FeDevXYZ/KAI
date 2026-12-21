@@ -1,4 +1,6 @@
 # Managing
+import os
+import sys
 import subprocess
 import queue
 import requests
@@ -18,6 +20,19 @@ from pathlib import Path
 # Audio
 import edge_tts
 import pygame
+
+# Environment for child processes. The PyInstaller build points LD_LIBRARY_PATH to its own bundled libraries
+# (e.g. an older libreadline), which breaks system programs (sh, clear, apps...) started from KAI.
+# PyInstaller keeps the original value in LD_LIBRARY_PATH_ORIG: put it back for the children.
+def cleanEnv():
+  env = os.environ.copy()
+  if getattr(sys, "frozen", False):
+    original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if original is None:
+      env.pop("LD_LIBRARY_PATH", None)
+    else:
+      env["LD_LIBRARY_PATH"] = original
+  return env
 
 class bcolors:
   HEADER = '\033[95m'
@@ -244,7 +259,7 @@ def openApplication(app):
   if shutil.which(app) is None:
     print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
     return False
-  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
   print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
   return True
 # Subfunction of appSkill - Closes passed app

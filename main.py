@@ -2,7 +2,7 @@
 # Voice assistant for PCs
 # IMPORTS
 import pyfiglet # Text art
-from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages
+from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages, cleanEnv
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
@@ -18,7 +18,10 @@ name = None
 user = os.getenv("SUDO_USER")
 
 def clear(): # Clear terminal for a cleaner look
-  os.system('cls' if os.name == 'nt' else 'clear')
+  if os.name == 'nt':
+    os.system('cls')
+  else:
+    subprocess.run(["clear"], env=cleanEnv())
 
 def bcolors_test(): # tests colors
   print(bcolors.HEADER+"HEADER")
@@ -55,7 +58,8 @@ def audioListen():
     command,
     stdout=subprocess.PIPE,
     text=True,
-    bufsize=1
+    bufsize=1,
+    env=cleanEnv()
   )
   for line in result.stdout:
     output = line.strip()
@@ -74,7 +78,7 @@ def called():
     lock = True
     clear()
     print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
-
+    
     # Should KAI use Good morning, afternoon, or evening?
     formula = ""
     hour = int(datetime.datetime.now().strftime("%H"))
@@ -118,7 +122,8 @@ def called():
     return False
 
 if __name__ == "__main__":
-  subprocess.run(["pkill","-9","-f","listener.py"])
+  # Kill a stale listener from a previous run (it holds port 9001): "listener.py" from source, "listener-linux" when frozen
+  subprocess.run(["pkill","-9","-f","listener\\.py|listener-linux"])
   print("Indexing apps...")
   indexApps()
   print("App indexing done")
