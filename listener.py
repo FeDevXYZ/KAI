@@ -1,4 +1,9 @@
 import sys
+import multiprocessing
+if __name__ == '__main__':
+  # Frozen build: RealtimeSTT starts worker processes with multiprocessing. Without this call each worker re-runs
+  # this whole script (second Flask on port 9001, more listeners...) instead of doing its job. Must stay first.
+  multiprocessing.freeze_support()
 import threading
 import warnings
 from flask import Flask
