@@ -43,13 +43,17 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
+        animation: slow-hover 2s ease-in-out infinite alternate;
     }
     .eye1, .eye2{
         width: 8px;
         height: 16px;
         background: black;
         border-radius: 50%;
-        animation: slow-hover 2s ease-in-out infinite alternate;
+        animation: watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite;
+    }
+    .eye2{
+        animation: eye2-watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite;
     }
   .background1{
       border-radius: 50%;
@@ -72,9 +76,6 @@
       height: 100px;
       filter: blur(10px);
   }
-  .eye2{
-      transform: translateY(-1px)
-  }
   @keyframes spin {
       to {
           transform: rotate(360deg);
@@ -88,6 +89,46 @@
   @keyframes slow-hover {
       to {
           transform: translateY(2px)
+
+      }
+  }
+  @keyframes watch {
+      0%, 30%{
+          transform: translate(0, 0);
+      }
+      40%{
+          transform: translate(10px, -5px);
+      }
+      50%, 70% {
+          transform: translate(0, 0)
+      }
+      80% {
+          transform: translate(-6px, 5px);
+      }
+      100% {
+          transform: translate(0, 0)
+      }
+  }
+    @keyframes eye2-watch {
+        0%, 30%{
+            transform: translate(0, 0);
+        }
+        40%{
+            transform: translate(8px, -7px);
+        }
+        50%, 70% {
+            transform: translate(0, 0)
+        }
+        80% {
+            transform: translate(-7px, 3px);
+        }
+        100% {
+            transform: translate(0, 0)
+        }
+    }
+  @keyframes watch2{
+      to {
+          height: 15px;
       }
   }
 </style>
