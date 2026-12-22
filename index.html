@@ -150,4 +150,22 @@
       }
   }
 </style>
+<script>
+    // Cancel all animations, with ease-in-out transition
+  function settleToNormal(el) {
+      const currentTransform = getComputedStyle(el).transform;
+      el.getAnimations().forEach(animation => animation.cancel())
+      el.animate(
+          [
+              {transform: currentTransform},
+              {transform: "none"}
+          ],
+          {
+              duration: 500,
+              easing: "ease-in-out",
+              fill: "both"
+          }
+      );
+  }
+</script>
 </html>
