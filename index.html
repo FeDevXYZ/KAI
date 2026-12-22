@@ -9,9 +9,9 @@
     <div class="background1"></div>
     <div class="background2"></div>
     <div class="face">
-      <div class="eyes">
-        <div class="eye1"></div>
-        <div class="eye2"></div>
+      <div class="eyes" id="eyes">
+        <div class="eye1" id="eye1"></div>
+        <div class="eye2" id="eye2"></div>
       </div>
       <div class="mouth">
     </div>
@@ -150,4 +150,12 @@
       }
   }
 </style>
+<script>
+  const eye1 = document.getElementById("eye1");
+  const eye2 = document.getElementById("eye2");
+  const eyes = document.getElementById("eyes");
+  eye1.classList.add("blink", "watch");
+  eye2.classList.add("eye2_watch", "blink");
+  eyes.classList.add("slow-hover");
+</script>
 </html>
