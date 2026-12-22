@@ -134,6 +134,17 @@
           transform: translateX(-3px)
       }
   }
+  @keyframes yes{
+      0%, 100%{
+          transform: translateY(0);
+      }
+      10%, 30%, 50%, 70%, 90% {
+          transform: translateY(3px)
+      }
+      20%, 40%, 60%, 80% {
+          transform: translateY(-3px)
+      }
+  }
   @keyframes think {
       from { height: 16px; border-radius: 50% }
       to { height: 6px; border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -158,6 +169,9 @@
   .face[data-state="no"]{
       animation: no 2s ease-in-out infinite;
   }
+  .face[data-state="yes"]{
+      animation: yes 2s ease-in-out infinite;
+  }
   .face[data-state="think"] .eyes div{
       animation: think 0.3s ease-in-out forwards, think2 6s ease-in-out infinite;
   }
@@ -174,7 +188,9 @@
   const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
   async function demo() {
       setState("no", 2000);
-      await sleep(4000);
+      await sleep(2000);
+      setState("yes", 2000);
+      await sleep(3000);
       setState("think");
       await sleep(5000);
       setState("remove-think", 1000)
