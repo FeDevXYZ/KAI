@@ -139,7 +139,7 @@
           height: 16px;
       }
       20%, 80% {
-          height: 8px;
+          height: 6px;
       }
   }
   .eyes{
@@ -154,6 +154,9 @@
   .face[data-state="no"]{
       animation: no 2s ease-in-out infinite;
   }
+  .face[data-state="think"] .eyes div{
+      animation: think 2s ease-in-out infinite;
+  }
 </style>
 <script>
     let timer;
@@ -161,7 +164,12 @@
   const eye2 = document.getElementById("eye2");
   const eyes = document.getElementById("eyes");
   const face = document.getElementById("face");
-
+  const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+  async function demo() {
+      setState("no", 2000);
+      await sleep(4000);
+      setTimeout(() => setState("think", 2000), 2000);
+  }
   function setState(name, duration){
       clearTimeout(timer);
       face.dataset.state = name;
@@ -169,6 +177,6 @@
           timer = setTimeout(() => setState("idle"), duration)
       }
   }
-  face.onclick = () => setState("no", 2000)
+  demo()
 </script>
 </html>
