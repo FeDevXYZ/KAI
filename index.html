@@ -52,9 +52,6 @@
         border-radius: 50%;
         animation: watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite, blink 2s ease-in-out infinite alternate;
     }
-    .eye2{
-        animation: eye2-watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite, blink 2s ease-in-out infinite alternate;
-    }
   .background1{
       border-radius: 50%;
       background: conic-gradient(#ffd861, #ffe88a, #fff1c8, #f4e8ba);
@@ -150,22 +147,4 @@
       }
   }
 </style>
-<script>
-    // Cancel all animations, with ease-in-out transition
-  function settleToNormal(el) {
-      const currentTransform = getComputedStyle(el).transform;
-      el.getAnimations().forEach(animation => animation.cancel())
-      el.animate(
-          [
-              {transform: currentTransform},
-              {transform: "none"}
-          ],
-          {
-              duration: 500,
-              easing: "ease-in-out",
-              fill: "both"
-          }
-      );
-  }
-</script>
 </html>
