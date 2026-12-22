@@ -8,7 +8,7 @@
   <div class="orb-container">
     <div class="background1"></div>
     <div class="background2"></div>
-    <div class="face">
+    <div class="face" id="face">
       <div class="eyes" id="eyes">
         <div class="eye1" id="eye1"></div>
         <div class="eye2" id="eye2"></div>
@@ -34,7 +34,7 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%);
+        translate: -50% -50%;
     }
     .eyes {
         display: flex;
@@ -130,14 +130,14 @@
           height: 0;
       }
   }
-  .no{
+  .face.no{
       animation: no 2s ease-in-out infinite;
   }
   @keyframes no{
-      0%{
+      0%, 100%{
           transform: translateX(0);
       }
-      10%, 30%, 50%, 70%, 100% {
+      10%, 30%, 50%, 70%, 90% {
           transform: translateX(3px)
       }
       20%, 40%, 60%, 80% {
@@ -146,11 +146,17 @@
   }
 </style>
 <script>
+    let timer;
   const eye1 = document.getElementById("eye1");
   const eye2 = document.getElementById("eye2");
   const eyes = document.getElementById("eyes");
+  const face = document.getElementById("face");
   eye1.classList.add("blink", "watch");
   eye2.classList.add("eye2_watch", "blink");
   eyes.classList.add("slow-hover");
+  face.onclick = () => {
+    face.classList.add("no");
+    timer = setTimeout(() => face.classList.remove("no"), 2000)
+  }
 </script>
 </html>
