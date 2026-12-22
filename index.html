@@ -22,6 +22,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        background: black
     }
     .orb-container {
         border-radius: 50%;
@@ -141,13 +142,13 @@
           height: 8px;
       }
   }
-  .eyes[data-state="idle"]{
+  .eyes{
       animation: slow-hover 2s ease-in-out infinite alternate;
   }
-  .eye1[data-state="idle"]{
+  .eye1{
       animation: blink 2s ease-in-out infinite alternate, watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite;
   }
-  .eye2[data-state="idle"]{
+  .eye2{
       animation: eye2-watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite, blink 2s ease-in-out infinite alternate;
   }
   .face[data-state="no"]{
@@ -160,12 +161,14 @@
   const eye2 = document.getElementById("eye2");
   const eyes = document.getElementById("eyes");
   const face = document.getElementById("face");
-  eye1.classList.add("blink", "watch");
-  eye2.classList.add("eye2_watch", "blink");
-  eyes.classList.add("slow-hover");
-  face.onclick = () => {
-    face.classList.add("no");
-    timer = setTimeout(() => face.classList.remove("no"), 2000)
+
+  function setState(name, duration){
+      clearTimeout(timer);
+      face.dataset.state = name;
+      if (duration) {
+          timer = setTimeout(() => setState("idle"), duration)
+      }
   }
+  face.onclick = () => setState("no", 2000)
 </script>
 </html>
