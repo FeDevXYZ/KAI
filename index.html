@@ -84,9 +84,6 @@
           transform: translateY(2px)
       }
   }
-  .watch{
-      animation: watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite;
-  }
   @keyframes watch {
       0%, 30%{
           transform: translate(0, 0);
@@ -104,8 +101,8 @@
           transform: translate(0, 0)
       }
   }
-  .eye2_watch{
-      animation: eye2-watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite
+  .eye2.eye2_watch.blink{
+      animation: eye2-watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite, blink 2s ease-in-out infinite alternate;
   }
     @keyframes eye2-watch {
         0%, 30%{
@@ -124,8 +121,8 @@
             transform: translate(0, 0)
         }
     }
-  .blink{
-      animation: blink 2s ease-in-out infinite alternate;
+  .eye1.watch.blink{
+      animation: blink 2s ease-in-out infinite alternate, watch 20s cubic-bezier(0.65, 0, 0.35, 1) 5s infinite;
   }
   @keyframes blink{
       0%, 95% {
