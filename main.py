@@ -67,6 +67,8 @@ def audioListen():
   )
   subprocess.Popen(
     command_orb,
+    stdout = subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
     env=cleanEnv()
   )
 

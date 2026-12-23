@@ -114,6 +114,12 @@ async def _kplay(sentence, audio, wait):
       if audio == s:
         pygame.mixer.music.load(sounds.get(audio))
         pygame.mixer.music.play()
+  if audio == "recording":
+    audio = "listening"
+  elif audio == "success":
+    audio = "yes"
+  elif audio == "error":
+    audio = "no"
   if audio == "listening":
     listening = True
   elif audio == "think":
@@ -122,10 +128,10 @@ async def _kplay(sentence, audio, wait):
     listening = False
     think = False
   if listening == True:
-    requests.post("127.0.0.1:9002/sendStatus", json={"status": "remove-listening"})
+    requests.post("http://127.0.0.1:9002/sendStatus", json={"status": "remove-listening"})
   if think == True:
-    requests.post("127.0.0.1:9002/sendStatus", json={"status": "remove-think"})
-  requests.post("127.0.0.1:9002/sendStatus", json={"status": audio})
+    requests.post("http://127.0.0.1:9002/sendStatus", json={"status": "remove-think"})
+  requests.post("http://127.0.0.1:9002/sendStatus", json={"status": audio})
   result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
   await result.save(AUDIO_FILE)
   if wait:

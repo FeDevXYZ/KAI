@@ -219,17 +219,25 @@
       await sleep(3000);
       setState(orb_container, "remove-listening", 500)
   }
+  const timers = new Map();
+  let lastState;
   function setState(el, name, duration){
-      clearTimeout(timer);
       if (el === "all") {
+          timers.forEach(id => clearTimeout(id));
+          timers.clear()
           face.dataset.state = name
           orb_container.dataset.state = name
           return
       }
+      clearTimeout(timers.get(el))
       el.dataset.state = name;
       if (duration) {
-          timer = setTimeout(() => setState("all", "idle"), duration)
+          timers.set(el, setTimeout(() => cancel(el, name), duration))
       }
+  }
+  async function cancel(el, name){
+      el.dataset.state = "idle"
+      if (lastState == name) await fetch("/removeStatus")
   }
   async function updateData() {
       let data;
@@ -248,10 +256,10 @@
   }
   async function main(){
       let r;
-      let lastState;
       while (true) {
           r = await updateData()
           if (r !== lastState){
+              lastState = r
               if (r === "yes") {
                   setState(face, "yes", 4000);
               } else if (r === "no") {
