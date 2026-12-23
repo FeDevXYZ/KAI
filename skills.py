@@ -122,10 +122,10 @@ async def _kplay(sentence, audio, wait):
     listening = False
     think = False
   if listening == True:
-    requests.post("127.0.0.1:9002/sendStatus", "remove-listening")
+    requests.post("127.0.0.1:9002/sendStatus", json={"status": "remove-listening"})
   if think == True:
-    requests.post("127.0.0.1:9002/sendStatus", "remove-think")
-  requests.post("127.0.0.1:9002/sendStatus", audio)
+    requests.post("127.0.0.1:9002/sendStatus", json={"status": "remove-think"})
+  requests.post("127.0.0.1:9002/sendStatus", json={"status": audio})
   result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
   await result.save(AUDIO_FILE)
   if wait:
