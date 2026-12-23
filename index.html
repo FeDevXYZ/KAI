@@ -5,7 +5,7 @@
   <title>KAI</title>
 </head>
 <body>
-  <div class="orb-container">
+  <div class="orb-container" id="orb-container">
     <div class="background1"></div>
     <div class="background2"></div>
     <div class="face" id="face">
@@ -161,6 +161,18 @@
       from { height: 6px; border-top-left-radius: 0; border-top-right-radius: 0; }
       to { height: 16px; border-radius: 50% }
   }
+  @keyframes listening{
+      to{
+          border: solid white 2px;
+          filter: drop-shadow(0 0 4px #ffff70);
+      }
+  }
+  @keyframes remove-listening{
+      to{
+          border: none;
+          filter: none;
+      }
+  }
   .eyes{
       animation: slow-hover 2s ease-in-out infinite alternate;
   }
@@ -182,6 +194,12 @@
   .face[data-state="remove-think"] .eyes div{
       animation: remove-think 0.3s ease-in-out forwards;
   }
+  .orb-container[data-state="listening"] {
+      animation: listening 0.5s ease-in-out forwards;
+  }
+  .orb-container[data-state="remove-listening"] {
+      animation: remove-listening 0.5s ease-in-out forwards;
+  }
 </style>
 <script>
     let timer;
@@ -189,21 +207,31 @@
   const eye2 = document.getElementById("eye2");
   const eyes = document.getElementById("eyes");
   const face = document.getElementById("face");
+  const orb_container = document.getElementById("orb-container");
   const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
   async function demo() {
-      setState("no", 2000);
+      setState(face, "no", 2000);
       await sleep(2000);
-      setState("yes", 2000);
+      setState(face, "yes", 2000);
       await sleep(3000);
-      setState("think");
+      setState(face, "think");
       await sleep(5000);
-      setState("remove-think", 1000)
+      setState(face, "remove-think", 1000)
+      await sleep(2000);
+      setState(orb_container, "listening")
+      await sleep(3000);
+      setState(orb_container, "remove-listening", 500)
   }
-  function setState(name, duration){
+  function setState(el, name, duration){
       clearTimeout(timer);
-      face.dataset.state = name;
+      if (el === "all") {
+          face.dataset.state = name
+          orb_container.dataset.state = name
+          return
+      }
+      el.dataset.state = name;
       if (duration) {
-          timer = setTimeout(() => setState("idle"), duration)
+          timer = setTimeout(() => setState("all", "idle"), duration)
       }
   }
   demo()
