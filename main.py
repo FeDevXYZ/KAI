@@ -50,15 +50,23 @@ def audioListen():
   print(f"Welcome, {test.stdout.read().strip()}")
   if getattr(sys, "frozen", False):
     listener = Path(sys.executable).with_name("listener-linux")
-    command = [str(listener)]
+    orb = Path(sys.executable).with_name("orb-linux")
+    command_listener = [str(listener)]
+    command_orb = [str(orb)]
   else:
     listener = Path(__file__).resolve().with_name("listener.py")
-    command = [sys.executable, "-u", str(listener)]
+    orb = Path(__file__).resolve().with_name("orb.py")
+    command_listener = [sys.executable, "-u", str(listener)]
+    command_orb = [sys.executable, "-u", str(orb)]
   result = subprocess.Popen(
-    command,
+    command_listener,
     stdout=subprocess.PIPE,
     text=True,
     bufsize=1,
+    env=cleanEnv()
+  )
+  subprocess.Popen(
+    command_orb,
     env=cleanEnv()
   )
 
@@ -125,6 +133,7 @@ def called():
 if __name__ == "__main__":
   # Kill a stale listener from a previous run (it holds port 9001): "listener.py" from source, "listener-linux" when frozen
   subprocess.run(["pkill","-9","-f","listener\\.py|listener-linux"])
+  subprocess.run(["pkill", "-9", "-f", "orb\\.py|orb-linux"])
   print("Indexing apps...")
   indexApps()
   print("App indexing done")
