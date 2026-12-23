@@ -246,7 +246,7 @@ def appSkill(intent, prediction):
     while True:
       conflApps = [scores[0]["app"], scores[1]["app"]]
       print(f"{bcolors.WARNING}What app do you want to {opose}?\n1. {scores[0]['app']}\n2. {scores[1]['app']}{bcolors.ENDC}\n", end="", flush=True)
-      kplay(f"What app do you want to {opose}? {scores[0]['app']} or {scores[1]['app']}?")
+      kplay(f"What app do you want to {opose}? {scores[0]['app']} or {scores[1]['app']}?", "think")
       answer = Kinput("")
       fuzz = fuzzMatch(answer, conflApps)["sorted"]
       if not fuzz or fuzz[0]["score"] < 70:
