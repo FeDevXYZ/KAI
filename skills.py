@@ -99,6 +99,8 @@ sounds = {
   "error": str(RESOURCE_DIR / "sounds" / "error.mp3"),
   "success": str(RESOURCE_DIR / "sounds" / "success.mp3")
 }
+listening = False
+think = False
 def pygameInit():
   pygame.mixer.pre_init(44100, -16, 2, 1024)
   pygame.init()
@@ -106,9 +108,24 @@ def pygameInit():
 def kplay(sentence, audio=None, wait=False):
   asyncio.run(_kplay(sentence, audio, wait))
 async def _kplay(sentence, audio, wait):
+  global listening, think
   if audio:
-    pygame.mixer.music.load(sounds.get(audio))
-    pygame.mixer.music.play()
+    for s in sounds:
+      if audio == s:
+        pygame.mixer.music.load(sounds.get(audio))
+        pygame.mixer.music.play()
+  if audio == "listening":
+    listening = True
+  elif audio == "think":
+    think = True
+  else:
+    listening = False
+    think = False
+  if listening == True:
+    requests.post("127.0.0.1:9002/sendStatus", "remove-listening")
+  if think == True:
+    requests.post("127.0.0.1:9002/sendStatus", "remove-think")
+  requests.post("127.0.0.1:9002/sendStatus", audio)
   result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
   await result.save(AUDIO_FILE)
   if wait:
