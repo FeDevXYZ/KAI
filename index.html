@@ -203,9 +203,6 @@
 </style>
 <script>
     let timer;
-  const eye1 = document.getElementById("eye1");
-  const eye2 = document.getElementById("eye2");
-  const eyes = document.getElementById("eyes");
   const face = document.getElementById("face");
   const orb_container = document.getElementById("orb-container");
   const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -234,6 +231,46 @@
           timer = setTimeout(() => setState("all", "idle"), duration)
       }
   }
-  demo()
+  async function updateData() {
+      let data;
+      try{
+          const r = await fetch("/data", { signal: AbortSignal.timeout(3000)})
+          if (!r.ok){
+              return "idle"
+          }
+          data = await r.text()
+          return data
+      }
+      catch (e){
+          console.log(e.name, e.message)
+          return "idle"
+      }
+  }
+  async function main(){
+      let r;
+      let lastState;
+      while (true) {
+          r = await updateData()
+          if (r !== lastState){
+              if (r === "yes") {
+                  setState(face, "yes", 4000);
+              } else if (r === "no") {
+                  setState(face, "no", 4000);
+              } else if (r === "think") {
+                  setState(face, "think");
+              } else if (r === "remove-think") {
+                  setState(face, "remove-think", 1000)
+              } else if (r === "listening") {
+                  setState(orb_container, "listening");
+              } else if (r === "remove-listening") {
+                  setState(orb_container, "remove-listening", 1000);
+              } else {
+                  setState("all", "idle");
+              }
+          }
+          await sleep(500)
+      }
+  }
+  main()
 </script>
 </html>
