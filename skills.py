@@ -105,7 +105,7 @@ def pygameInit():
   pygame.mixer.pre_init(44100, -16, 2, 1024)
   pygame.init()
   pygame.mixer.init()
-def kplay(sentence, audio=None, wait=False):
+def kplay(sentence, audio="idle", wait=False):
   asyncio.run(_kplay(sentence, audio, wait))
 async def _kplay(sentence, audio, wait):
   global listening, think
@@ -132,13 +132,17 @@ async def _kplay(sentence, audio, wait):
   if think == True:
     requests.post("http://127.0.0.1:9002/sendStatus", json={"status": "remove-think"})
   requests.post("http://127.0.0.1:9002/sendStatus", json={"status": audio})
-  result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
-  await result.save(AUDIO_FILE)
+  if sentence:
+    result = edge_tts.Communicate(sentence, "en-CA-LiamNeural")
+    await result.save(AUDIO_FILE)
+  else:
+    return
   if wait:
     while pygame.mixer.music.get_busy():
       time.sleep(0.1)
-  pygame.mixer.music.load(AUDIO_FILE)
-  pygame.mixer.music.play()
+  if sentence:
+    pygame.mixer.music.load(AUDIO_FILE)
+    pygame.mixer.music.play()
   while pygame.mixer.music.get_busy():
     time.sleep(0.1)
 def Kinput(question):
@@ -147,11 +151,15 @@ def Kinput(question):
   print(question, end="", flush=True)
   while True:
     requests.get("http://127.0.0.1:9001/requestAudio/")
+    kplay("", "listening")
     time.sleep(0.5)
     event, content = messages.get()
     if event == "TEXT":
       if content == "EMPTY":
         continue
+      kplay("", "remove-listening")
+      time.sleep(0.1)
+      kplay("", "remove-think")
       answer = content.strip()
       print(answer)
       return answer
