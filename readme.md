@@ -27,7 +27,7 @@ Data types             |  Main language
 
 ## Screenshots
 
-![Terminal](docs/terminal.png)
+![Terminal](docs/kai.png)
 
 ## Why I made it
 
