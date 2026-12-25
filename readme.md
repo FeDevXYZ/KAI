@@ -16,7 +16,7 @@
 You are currently in *KAI: enhanced* on branch ```enhanced```. If you want to get the latest stable version, take a look at *KAI: base version*, on branch ```main```
 *Every info below is updated to version v1.0*.
 # 
-![Logo](docs/logo.png)
+![Logo](docs/kai.png)
 
 # Hey KAI!
 A voice-controlled desktop assistant designed to understand natural English commands and interact with your computer. Works on slow laptops too!
@@ -27,7 +27,7 @@ Data types             |  Main language
 
 ## Screenshots
 
-![Terminal](docs/kai.png)
+![Terminal](docs/terminal.png)
 
 ## Why I made it
 
