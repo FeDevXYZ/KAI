@@ -5,7 +5,8 @@
   <title>KAI</title>
 </head>
 <body>
-  <div class="orb-container" id="orb-container">
+<div class="main_container">
+    <div class="orb-container" id="orb-container">
     <div class="background1"></div>
     <div class="background2"></div>
     <div class="face" id="face">
@@ -15,6 +16,7 @@
       </div>
   </div>
   </div>
+</div>
 </body>
 <style>
     html{
@@ -26,6 +28,10 @@
         justify-content: center;
         align-items: center;
         background: rgb(255 255 255 / 0);
+    }
+    .main_container {
+        height: 100px;
+        width: 100px;
     }
     .orb-container {
         border-radius: 50%;
@@ -262,8 +268,10 @@
               lastState = r
               if (r === "yes") {
                   setState(face, "yes", 4000);
+                  setState(orb_container, "idle")
               } else if (r === "no") {
                   setState(face, "no", 4000);
+                  setState(orb_container, "idle")
               } else if (r === "think") {
                   setState(face, "think");
               } else if (r === "remove-think") {
