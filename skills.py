@@ -219,6 +219,17 @@ def actionChooser(prompt):
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
         return False
+  elif ml_prediction == ["media_control"]:
+    while True:
+      if not answer:
+        outcome = mediaSkill(prompt, ml_prediction)
+      else:
+        outcome = mediaSkill(prompt, ml_prediction)
+      if outcome == True:
+        return True
+      else:
+        print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.ENDC}")
+        return False
   print(f"No behaviour found to '{ml_prediction}' prediction")
   return False
   # will add elif for every other skill
