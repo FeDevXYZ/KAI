@@ -329,12 +329,18 @@ def closeApplication(app):
 
 
 def init_mediaSkill():
-  notFound_modules = ""
+  ppactl = True
+  pplayctl = True
   if shutil.which("pactl") is None:
-    notFound_modules = notFound_modules+"'pactl'"
+    ppactl = False
   if shutil.which("playerctl") is None:
-    notFound_modules = notFound_modules+" 'playerctl'"
-  raise ModuleNotFoundError(1, f"Service {notFound_modules} not found. Install it/them and retry. If issue persist, open an issue on Github")
+    pplayctl = False
+  if not ppactl and not pplayctl:
+    raise ModuleNotFoundError(1, f"Services 'pactl' and 'playerctl' not found. Install them and retry. If issue persist, open an issue on Github")
+  if not ppactl and pplayctl:
+    raise ModuleNotFoundError(1, f"Service 'pactl' not found. Install it and retry. If issue persist, open an issue on Github")
+  if ppactl and not pplayctl:
+    raise ModuleNotFoundError(1, f"Service 'playerctl' not found. Install it and retry. If issue persist, open an issue on Github")
 def mediaSkill(intent, prediction):
   scores = []
   play = ["play the music", "please play some music", "can you resume the song", "could you continue playing the music",
