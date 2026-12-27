@@ -359,3 +359,15 @@ def mediaSkill(intent, prediction):
   scores.append({"action": "voldown", "score": voldown_score})
 
   action = sorted(scores, reverse=True, key=lambda d: d['score'])[1]["action"]
+  if action == "play":
+    media_play()
+  elif action == "stop":
+    media_stop()
+  elif action == "next":
+    media_next()
+  elif action == "previous":
+    media_previous()
+  elif action == "volup":
+    media_volup()
+  elif action == "voldown":
+    media_voldown()
