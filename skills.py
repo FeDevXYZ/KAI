@@ -381,6 +381,7 @@ def mediaSkill(intent, prediction):
     media_volup()
   elif action == "voldown":
     media_voldown()
+  return True
 def media_play():
   subprocess.Popen(["playerctl","play"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_stop():
