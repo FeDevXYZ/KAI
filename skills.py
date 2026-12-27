@@ -217,7 +217,7 @@ def actionChooser(prompt):
           kplay("Cancelling operation.")
           return True
       else:
-        print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.WARNING}")
+        print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.ENDC}")
         return False
   elif ml_prediction == ["media_control"]:
     while True:
@@ -329,8 +329,12 @@ def closeApplication(app):
 
 
 def init_mediaSkill():
+  notFound_modules = ""
   if shutil.which("pactl") is None:
-    raise ModuleNotFoundError(1, "Service 'pactl' not found. Install it and retry. If issue persist, open an issue on Github")
+    notFound_modules = notFound_modules+"'pactl'"
+  if shutil.which("playerctl") is None:
+    notFound_modules = notFound_modules+" 'playerctl'"
+  raise ModuleNotFoundError(1, f"Service {notFound_modules} not found. Install it/them and retry. If issue persist, open an issue on Github")
 def mediaSkill(intent, prediction):
   scores = []
   play = ["play the music", "please play some music", "can you resume the song", "could you continue playing the music",
@@ -372,19 +376,19 @@ def mediaSkill(intent, prediction):
   elif action == "voldown":
     media_voldown()
 def media_play():
-  subprocess.Popen("playerctl play", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl","play"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_stop():
-  subprocess.Popen("playerctl pause", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl","pause"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_next():
-  subprocess.Popen("playerctl next", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl","next"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_previous():
-  subprocess.Popen("playerctl previous", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl", "previous"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_volup():
-  subprocess.Popen("pactl set-sink-volume @DEFAULT_SINK@ +15%", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+15%"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_voldown():
-  subprocess.Popen("pactl set-sink-volume @DEFAULT_SINK@ -15%", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
-def media_attributes():
-  proc = subprocess.Popen("playerctl metadata --format {{ artist }}\n{{ title }}", stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-15%"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_attributes(): # For future use
+  proc = subprocess.Popen(["playerctl","metadata","--format","{{ artist }}\n{{ title }}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, env=cleanEnv())
   out, err = proc.communicate()
   if proc.returncode == 0 and err == "":
-    artist, title = out.strip().split('\n', 1)
+    artist, title = out.rstrip('\n').split('\n', 1)
