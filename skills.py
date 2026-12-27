@@ -371,3 +371,20 @@ def mediaSkill(intent, prediction):
     media_volup()
   elif action == "voldown":
     media_voldown()
+def media_play():
+  subprocess.Popen("playerctl play", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_stop():
+  subprocess.Popen("playerctl pause", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_next():
+  subprocess.Popen("playerctl next", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_previous():
+  subprocess.Popen("playerctl previous", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_volup():
+  subprocess.Popen("pactl set-sink-volume @DEFAULT_SINK@ +15%", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_voldown():
+  subprocess.Popen("pactl set-sink-volume @DEFAULT_SINK@ -15%", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_attributes():
+  proc = subprocess.Popen("playerctl metadata --format {{ artist }}\n{{ title }}", stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, env=cleanEnv())
+  out, err = proc.communicate()
+  if proc.returncode == 0 and err == "":
+    artist, title = out.strip().split('\n', 1)
