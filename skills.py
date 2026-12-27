@@ -331,3 +331,31 @@ def closeApplication(app):
 def init_mediaSkill():
   if shutil.which("pactl") is None:
     raise ModuleNotFoundError(1, "Service 'pactl' not found. Install it and retry. If issue persist, open an issue on Github")
+def mediaSkill(intent, prediction):
+  scores = []
+  play = ["play the music", "please play some music", "can you resume the song", "could you continue playing the music",
+          "I want to resume the music", "unpause the song", "start playing the music"]
+  stop = ["pause the music", "please pause the song","can you pause the track","could you stop the music",
+          "I want to pause the playback","hold the music for a second","stop playing the song"]
+  next = ["skip this song", "play the next track", "can you skip to the next song", "please go to the next track",
+          "I want to hear the next song", "next song please"]
+  previous = ["go back to the previous song", "play the previous track", "can you go back a song",
+              "please play the last song", "I need the previous track"]
+  volup = ["turn the volume up", "please make it louder", "can you increase the volume", "could you raise the music volume",
+           "I want the volume up", "turn the volume down"]
+  voldown = ["please make it quieter", "can you decrease the volume", "could you lower the music volume", "I want the volume down"]
+
+  play_score = fuzzMatch(intent, play, "complete")["sorted"][1]["score"]
+  scores.append({"action":"play", "score": play_score})
+  stop_score = fuzzMatch(intent, stop, "complete")["sorted"][1]["score"]
+  scores.append({"action": "stop", "score": stop_score})
+  next_score = fuzzMatch(intent, next, "complete")["sorted"][1]["score"]
+  scores.append({"action": "next", "score": next_score})
+  previous_score = fuzzMatch(intent, previous, "complete")["sorted"][1]["score"]
+  scores.append({"action": "previous", "score": previous_score})
+  volup_score = fuzzMatch(intent, volup, "complete")["sorted"][1]["score"]
+  scores.append({"action": "volup", "score": volup_score})
+  voldown_score = fuzzMatch(intent, voldown, "complete")["sorted"][1]["score"]
+  scores.append({"action": "voldown", "score": voldown_score})
+
+  action = sorted(scores, reverse=True, key=lambda d: d['score'])[1]["action"]
