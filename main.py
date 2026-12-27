@@ -151,20 +151,13 @@ if __name__ == "__main__":
   print("Initiating audio mixer...")
   pygameInit()
   print("Audio mixer initialization done.")
-  for i in range(3):
-    print("")
-  mode = input("Press 'Enter' to activate microphone mode or enter 'manual' to start loop without the need of it.")
-  if mode.lower() == "manual":
-    saveMode(1, "manual", "")
-    while True:
+  time.sleep(0.4)
+  print("Initialization of Microphone models...")
+  saveMode(1, "microphone", "")
+  threading.Thread(target=audioListen, daemon=True).start()
+  print("Microphone listener started.")
+  print("Waiting for microphone to boot...")
+  while True:
+    event, content = messages.get()
+    if event == "WAKE":
       called()
-  else:
-    saveMode(1, "microphone", "")
-    print("Initialization of Microphone models...")
-    threading.Thread(target=audioListen, daemon=True).start()
-    print("Microphone listener started.")
-    print("Waiting for microphone to boot...")
-    while True:
-      event, content = messages.get()
-      if event == "WAKE":
-        called()
