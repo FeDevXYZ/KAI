@@ -10,6 +10,7 @@ import csv
 import shutil
 from glob import glob
 from xdg.DesktopEntry import DesktopEntry
+import webbrowser
 # Machine Learning and comparisons
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -255,6 +256,7 @@ def actionChooser(prompt):
 # Finds app - alias - executable data and saves to app.csv
 apps = []
 def indexApps():
+  websites = [{"name": "Youtube", "website": "https://www.youtube.com"}, {"name": "Instagram", "website": "https://www.instagram.com"}]
   with open("app.csv", "w", newline="") as file:
     w = csv.writer(file)
     w.writerow(["app", "alias", "executable"])
@@ -262,12 +264,17 @@ def indexApps():
       e = DesktopEntry(path)
       if e.getType() == "Application" and not e.getNoDisplay() and not e.getHidden():
         w.writerow([e.getName(), e.getGenericName(), e.getExec()])
+    for web in websites:
+      w.writerow([web["name"], "website", web["website"]])
 # App parser init - Saves app/aliases names contained in app.csv in memory
 def init_appSkill():
   with open("app.csv", "r") as file:
     reader = csv.DictReader(file)
     for row in reader:
-      apps.append({"app": row['app'], "alias": row["alias"], "executable": row["executable"]})
+      webApp = False
+      if row['alias'] == "website":
+        webApp = True
+      apps.append({"app": row['app'], "alias": row["alias"], "executable": row["executable"], "isWebApp": webApp})
 # Opens and closes apps      Needs indexApps() and init_appSkill() called before
 def appSkill(intent, prediction):
   s_matches = []
@@ -278,7 +285,7 @@ def appSkill(intent, prediction):
         names.append(x.strip())
     result = fuzzMatch(intent, names)["sorted"]
     best = result[0]["score"] if result else 0
-    s_matches.append({"app": a["app"], "exec": a["executable"], "score": best})
+    s_matches.append({"app": a["app"], "exec": a["executable"], "score": best, "isWebApp": a["isWebApp"]})
   unique = {}
   for m in s_matches:
     if m["exec"] not in unique or m["score"] > unique[m["exec"]]["score"]:
@@ -305,16 +312,18 @@ def appSkill(intent, prediction):
           scores[0] = {
             "app": a["app"],
             "exec": a["executable"],
-            "score": fuzz[0]["score"]
+            "score": fuzz[0]["score"],
+            "isWebApp": a["isWebApp"]
           }
           break
       break
   executable = scores[0]["exec"].split()[0]
   appname = scores[0]["app"]
+  isWebApp = scores[0]["isWebApp"]
   # Choose sub-function
   if prediction == ["open_app"]:
     kplay(f"I'm opening {appname}", "success", True)
-    if openApplication(executable):
+    if openApplication(executable, isWebApp):
       return True
     return False
   elif prediction == ["close_app"]:
@@ -325,13 +334,19 @@ def appSkill(intent, prediction):
   raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}. Report as an issue on Github.")
 
 # Subfunction of appSkill - Opens passed app
-def openApplication(app):
-  if shutil.which(app) is None:
-    print(f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
-    return False
-  subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
-  print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
-  return True
+def openApplication(app, isWebApp):
+  if not isWebApp:
+    if shutil.which(app) is None:
+      print(
+        f"{bcolors.TIP}'{app}' not found. This is an error in the code: report it as an issue on Github.{bcolors.ENDC}")
+      return False
+    subprocess.Popen([app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+                     env=cleanEnv())
+    print(f"{bcolors.TIP}{app} opened.{bcolors.ENDC}")
+    return True
+  else:
+    webbrowser.open(app)
+    return True
 # Subfunction of appSkill - Closes passed app
 def closeApplication(app):
   if shutil.which(app) is None:
