@@ -160,6 +160,17 @@ def Kinput(question):
   if mode == "manual":
     return input(question).strip()
   print(question, end="", flush=True)
+  proc = subprocess.check_output(["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True, env=cleanEnv())
+  volume = None
+  for word in proc.split():
+    if word.endswith("%"):
+      volume = int(word[:-1])
+      break
+  if 0 < volume <= 100:
+    subprocess.Popen(
+      ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "40%"],
+      stdout=subprocess.DEVNULL,
+      stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
   while True:
     requests.get("http://127.0.0.1:9001/requestAudio/")
     kplay("", "listening")
@@ -171,6 +182,11 @@ def Kinput(question):
       kplay("", "remove-listening")
       time.sleep(0.1)
       kplay("", "remove-think")
+      if 0 < volume <= 100:
+        subprocess.Popen(
+          ["pactl", "set-sink-volume", "@DEFAULT_SINK@", str(volume)+"%"],
+          stdout=subprocess.DEVNULL,
+          stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
       answer = content.strip()
       print(answer)
       return answer
