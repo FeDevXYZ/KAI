@@ -384,9 +384,27 @@ def mediaSkill(intent, prediction):
     print("DEBUG ! MEDIA KAI thinks you want to 'previous'")
     media_previous()
   elif action == "volup":
+    for word in intent.split():
+      word = word.strip(".,?!%")
+      if word.isdigit():
+        print("DEBUG ! MEDIA KAI thinks you want to set the volume.")
+        number = int(word)
+        if number <= 100:
+          media_vol(int(number))
+          return True
     print("DEBUG ! MEDIA KAI thinks you want to 'volup'")
     media_volup()
   elif action == "voldown":
+    for word in intent.split():
+      word = word.strip(".,?!%")
+      if word.isdigit():
+        number = int(word)
+        print("DEBUG ! MEDIA KAI thinks you want to set the volume.")
+        if number <= 100:
+          media_vol(int(number))
+          return True
+        else:
+          print(f"{bcolors.WARNING}I can't set the volume to {number}.{bcolors.ENDC}")
     print("DEBUG ! MEDIA KAI thinks you want to 'voldown'")
     media_voldown()
   return True
@@ -395,15 +413,23 @@ def media_play():
 def media_stop():
   subprocess.Popen(["playerctl","pause"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_next():
-  subprocess.Popen(["playerctl","next"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl","next"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   start_new_session=True, env=cleanEnv())
 def media_previous():
-  subprocess.Popen(["playerctl", "previous"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["playerctl", "previous"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   start_new_session=True, env=cleanEnv())
 def media_volup():
-  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+15%"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+15%"], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_voldown():
-  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-15%"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-15%"], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
+def media_vol(value):
+  subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", str(value)+"%"], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, start_new_session=True, env=cleanEnv())
 def media_attributes(): # For future use
-  proc = subprocess.Popen(["playerctl","metadata","--format","{{ artist }}\n{{ title }}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, env=cleanEnv())
+  proc = subprocess.Popen(["playerctl","metadata","--format","{{ artist }}\n{{ title }}"],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, env=cleanEnv())
   out, err = proc.communicate()
   if proc.returncode == 0 and err == "":
     artist, title = out.rstrip('\n').split('\n', 1)
