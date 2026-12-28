@@ -352,34 +352,42 @@ def mediaSkill(intent, prediction):
   previous = ["go back to the previous song", "play the previous track", "can you go back a song",
               "please play the last song", "I need the previous track"]
   volup = ["turn the volume up", "please make it louder", "can you increase the volume", "could you raise the music volume",
-           "I want the volume up", "turn the volume down"]
-  voldown = ["please make it quieter", "can you decrease the volume", "could you lower the music volume", "I want the volume down"]
+           "I want the volume up"]
+  voldown = ["please make it quieter", "can you decrease the volume", "could you lower the music volume", "I want the volume down",
+             "turn the volume down"]
 
-  play_score = fuzzMatch(intent, play, "complete")["sorted"][1]["score"]
+  play_score = fuzzMatch(intent, play, "complete")["sorted"][0]["score"]
   scores.append({"action":"play", "score": play_score})
-  stop_score = fuzzMatch(intent, stop, "complete")["sorted"][1]["score"]
+  stop_score = fuzzMatch(intent, stop, "complete")["sorted"][0]["score"]
   scores.append({"action": "stop", "score": stop_score})
-  next_score = fuzzMatch(intent, next, "complete")["sorted"][1]["score"]
+  next_score = fuzzMatch(intent, next, "complete")["sorted"][0]["score"]
   scores.append({"action": "next", "score": next_score})
-  previous_score = fuzzMatch(intent, previous, "complete")["sorted"][1]["score"]
+  previous_score = fuzzMatch(intent, previous, "complete")["sorted"][0]["score"]
   scores.append({"action": "previous", "score": previous_score})
-  volup_score = fuzzMatch(intent, volup, "complete")["sorted"][1]["score"]
+  volup_score = fuzzMatch(intent, volup, "complete")["sorted"][0]["score"]
   scores.append({"action": "volup", "score": volup_score})
-  voldown_score = fuzzMatch(intent, voldown, "complete")["sorted"][1]["score"]
+  voldown_score = fuzzMatch(intent, voldown, "complete")["sorted"][0]["score"]
   scores.append({"action": "voldown", "score": voldown_score})
 
-  action = sorted(scores, reverse=True, key=lambda d: d['score'])[1]["action"]
+  action = sorted(scores, reverse=True, key=lambda d: d['score'])[0]["action"]
+  print(f"----MEDIA DEBUG----\n{scores}")
   if action == "play":
+    print("DEBUG ! MEDIA KAI thinks you want to 'play'")
     media_play()
   elif action == "stop":
+    print("DEBUG ! MEDIA KAI thinks you want to 'stop'")
     media_stop()
   elif action == "next":
+    print("DEBUG ! MEDIA KAI thinks you want to 'next'")
     media_next()
   elif action == "previous":
+    print("DEBUG ! MEDIA KAI thinks you want to 'previous'")
     media_previous()
   elif action == "volup":
+    print("DEBUG ! MEDIA KAI thinks you want to 'volup'")
     media_volup()
   elif action == "voldown":
+    print("DEBUG ! MEDIA KAI thinks you want to 'voldown'")
     media_voldown()
   return True
 def media_play():
