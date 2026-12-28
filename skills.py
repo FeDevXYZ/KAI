@@ -394,9 +394,10 @@ def appSkill(intent, prediction):
       return True
     return False
   elif prediction == ["close_app"]:
-    kplay(f"I'm closing {appname}", "success", True)
-    if closeApplication(executable):
-      return True
+    if not isWebApp:
+      kplay(f"I'm closing {appname}", "success", True)
+      if closeApplication(executable):
+        return True
     return False
   raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}. Report as an issue on Github.")
 
