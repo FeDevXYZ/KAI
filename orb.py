@@ -1,4 +1,14 @@
+import threading
+import sys
+import time
+import socket
 from flask import Flask, render_template, request  # Web operations
+import os
+from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtGui import QColor
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication
+from pathlib import Path
 
 app = Flask(__name__)
 status = ""
@@ -20,6 +30,39 @@ def removeStatus():
   global status
   status = "idle"
   return "", 200
-
-if __name__ == "__main__":
+def runFlask():
   app.run(host="127.0.0.1", port=9002)
+
+os.environ["QT_QPA_PLATFORM"] = "xcb"
+os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu --enable-transparent-visuals"
+os.environ["QT_QUICK_BACKEND"] = "software"
+orbapp = QApplication(sys.argv)
+orbapp.setApplicationName("orb-overlay")
+
+# 2) Finestra senza bordi, sempre sopra, trasparente
+orb = QWebEngineView()
+orb.setWindowFlags(
+    Qt.WindowType.FramelessWindowHint
+    | Qt.WindowType.WindowStaysOnTopHint
+    | Qt.WindowType.Tool
+)
+orb.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+orb.setStyleSheet("background: transparent;")
+orb.page().setBackgroundColor(QColor(0, 0, 0, 0))
+orb.resize(300, 360)
+
+geo = orbapp.primaryScreen().availableGeometry()
+x = geo.left()
+y = geo.top() + geo.height() - orb.height()
+orb.move(x, y)
+if __name__ == "__main__":
+  threading.Thread(target=runFlask, daemon=True).start()
+  for _ in range(50):
+    try:
+      socket.create_connection(("127.0.0.1", 9002), timeout=0.1).close()
+      break
+    except OSError:
+      time.sleep(0.1)
+  orb.load(QUrl("http://127.0.0.1:9002/"))
+  orb.show()
+  sys.exit(orbapp.exec())
