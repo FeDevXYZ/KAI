@@ -353,7 +353,14 @@ def appSkill(intent, prediction):
   scores = sorted(unique.values(), key=lambda d: d["score"], reverse=True)[:3]
   if not scores or scores[0]["score"] < 80:
     return "missing APP"
-
+  if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
+    web = ("http://", "https://")
+    first_web = scores[0]["exec"].startswith(web)
+    second_web = scores[1]["exec"].startswith(web)
+    name0 = scores[0]["app"].split(" (")[0].lower()
+    name1 = scores[1]["app"].split(" (")[0].lower()
+    if name0 == name1 and first_web != second_web:
+      scores = [scores[1] if first_web else scores[0]]
   opose = "open" if prediction == ["open_app"] else "close"
   if len(scores) > 1 and scores[0]["score"] - scores[1]["score"] < 10:
     while True:
