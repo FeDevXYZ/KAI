@@ -18,6 +18,7 @@ dependencies = [
     "torch",
     "torchaudio",
     "faster-whisper>=1.2.1",
+    "pyqt6-sip>=13.13.2",
 ]
 
 [dependency-groups]
