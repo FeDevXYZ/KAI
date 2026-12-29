@@ -546,9 +546,7 @@ def media_attributes(): # For future use
   if proc.returncode == 0 and err == "":
     artist, title = out.rstrip('\n').split('\n', 1)
 
-
-def init_timeSkill():
-  timers = []
+timers = []
 def timeSkill(intent):
   timer = ["set a timer", "set a timer for five minutes", "start a timer", "start a ten minute timer",
            "please set a timer for one hour", "can you set a timer", "could you start a timer for thirty seconds", "I want to set a timer",
