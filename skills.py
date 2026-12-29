@@ -654,6 +654,14 @@ def timeSkill(intent):
           print(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
           print(f"{bcolors.TIP}💡 Say for example: 'The 10 minute one'.")
           intent = Kinput("")
+      return True
+  elif timemode == "check_timer":
+    message = ""
+    for t in timers:
+      message += f"A {buildDuration(t["duration"])} timer, with {buildDuration(max(0, t["deadline"] - time.monotonic()))} remaining."
+    kplay(f"You have {len(timers)} timers: {message}")
+    print(f"You have {len(timers)} timers: {message}")
+    return True
 
 def startTimer(seconds):
   message = buildDuration(seconds)
