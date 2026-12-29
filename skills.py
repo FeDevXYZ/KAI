@@ -548,7 +548,7 @@ def media_attributes(): # For future use
 
 
 def init_timeSkill():
-  pass
+  timers = []
 def timeSkill(intent):
   timemode = "timer"
   unitCall = False
@@ -556,7 +556,8 @@ def timeSkill(intent):
   setTime = 0
   intent = intent.lower()
   if timemode == "timer":
-    for word in intent.split().strip(",.?!"):
+    for i, word in enumerate(intent.split()):
+      word = word.strip(",.?!")
       if unitCall:
         if word == "hour" or word == "hours":
           setTime = setTime + number * 3600
@@ -568,29 +569,48 @@ def timeSkill(intent):
       if word.isdigit():
         number = int(word)
         unitCall = True
+      for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
+        if word == x:
+          if intent.split()[i - 2].strip(",.?!") == "half":
+            number = 0.5
+          elif intent.split()[i-1].strip(",.?!") == "an":
+            number = 1
+          if x == "hour" or x == "hours":
+            setTime = setTime + number * 3600
+          elif x == "minute" or x == "minutes":
+            setTime = setTime + number * 60
+          elif x == "second" or x == "seconds":
+            setTime = setTime + number
     return startTimer(setTime)
   elif timemode == "alarm":
     return setAlarm(setTime)
 def startTimer(seconds):
+  message = buildDuration(seconds)
+  kplay(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}", "success", True)
+  print(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}")
   threading.Timer(seconds, timerFinished, args=[seconds])
   return True
 def timerFinished(seconds):
+  message = buildDuration(seconds)
+  kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
+  print(f"Hello! Your timer of {message}has ended.")
+def setAlarm():
+  return True
+
+def buildDuration(seconds):
   message = ""
   raw_duration = str(datetime.timedelta(seconds=seconds))
   hours = int(raw_duration.split(":")[0])
   minutes = int(raw_duration.split(":")[1])
   seconds = int(raw_duration.split(":")[2])
-  message = message+f"{hours} hour" if hours > 0 else message+""
+  message = message + f"{hours} hour" if hours > 0 else message + ""
   if minutes > 0 and seconds > 0 and hours > 0:
-    message = message+", "
+    message = message + ", "
   elif minutes > 0 and hours > 0:
-    message = message+" and "
+    message = message + " and "
   else:
-    message = message+" "
+    message = message + " "
   message = message + f"{minutes} minute " if minutes > 0 else message + ""
   message = message + "and " if seconds > 0 else message + ""
   message = message + f"{seconds} seconds " if seconds > 0 else message + ""
-  kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
-  print(f"Hello! Your timer of {message}has ended.")
-def setAlarm():
-  return True
+  return message
