@@ -614,8 +614,9 @@ def timeSkill(intent):
     return startTimer(setTime)
   elif timemode == "remove_timer":
     message = ""
-    if timers.len() == 1:
+    if len(timers) == 1:
       timers.pop(0)
+      return True
     else:
       while True:
         for i, word in enumerate(intent.split()):
@@ -647,6 +648,20 @@ def timeSkill(intent):
           for i, t in enumerate(timers):
             if t["duration"] == setTime:
               timers.pop(i)
+              return True
+          print("I couldn't find a timer with that duration.")
+          intent = Kinput("Which timer do you want to cancel?")
+          cancelWords = ["cancel", "cancel it", "cancel that", "nevermind", "never mind",
+                         "stop", "abort", "quit", "exit", "forget it",
+                         "forget about it", "no thanks", "nothing", "leave it", "drop it",
+                         "dismiss", "skip", "go back", "don't do it", "not now"]
+          if fuzzMatch(intent, cancelWords)["sorted"][0]["score"] > 80:
+            print(f"{bcolors.WARNING}Cancelling operation.{bcolors.ENDC}")
+            kplay("Cancelling operation.")
+            return True
+          setTime = 0
+          number = 0
+          unitCall = False
         else:
           for t in timers:
             message += f"A {buildDuration(t["duration"])} timer, with {buildDuration(max(0, t["deadline"]-time.monotonic()))} remaining."
@@ -654,7 +669,17 @@ def timeSkill(intent):
           print(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
           print(f"{bcolors.TIP}💡 Say for example: 'The 10 minute one'.")
           intent = Kinput("")
-      return True
+          setTime = 0
+          number = 0
+          unitCall = False
+          cancelWords = ["cancel", "cancel it", "cancel that", "nevermind", "never mind",
+                         "stop", "abort", "quit", "exit", "forget it",
+                         "forget about it", "no thanks", "nothing", "leave it", "drop it",
+                         "dismiss", "skip", "go back", "don't do it", "not now"]
+          if fuzzMatch(intent, cancelWords)["sorted"][0]["score"] > 80:
+            print(f"{bcolors.WARNING}Cancelling operation.{bcolors.ENDC}")
+            kplay("Cancelling operation.")
+            return True
   elif timemode == "check_timer":
     message = ""
     for t in timers:
@@ -680,9 +705,6 @@ def timerFinished(seconds, ID):
       break
   kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
   print(f"Hello! Your timer of {message}has ended.")
-def setAlarm():
-  return True
-
 def buildDuration(seconds):
   message = ""
   raw_duration = str(datetime.timedelta(seconds=seconds))
