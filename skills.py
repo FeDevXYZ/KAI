@@ -612,8 +612,49 @@ def timeSkill(intent):
       else:
         break
     return startTimer(setTime)
-  elif timemode == "alarm":
-    return setAlarm(setTime)
+  elif timemode == "remove_timer":
+    message = ""
+    if timers.len() == 1:
+      timers.pop(0)
+    else:
+      while True:
+        for i, word in enumerate(intent.split()):
+          word = word.strip(",.?!")
+          if unitCall:
+            if word == "hour" or word == "hours":
+              setTime = setTime + number * 3600
+            elif word == "minute" or word == "minutes":
+              setTime = setTime + number * 60
+            elif word == "second" or word == "seconds":
+              setTime = setTime + number
+            unitCall = False
+          if word.isdigit():
+            number = int(word)
+            unitCall = True
+          for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
+            if word == x:
+              if intent.split()[i - 2].strip(",.?!") == "half":
+                number = 0.5
+              elif intent.split()[i-1].strip(",.?!") == "an":
+                number = 1
+              if x == "hour" or x == "hours":
+                setTime = setTime + number * 3600
+              elif x == "minute" or x == "minutes":
+                setTime = setTime + number * 60
+              elif x == "second" or x == "seconds":
+                setTime = setTime + number
+        if setTime != 0:
+          for i, t in enumerate(timers):
+            if t["duration"] == setTime:
+              timers.pop(i)
+        else:
+          for t in timers:
+            message += f"A {buildDuration(t["duration"])} timer, with {buildDuration(max(0, t["deadline"]-time.monotonic()))} remaining."
+          kplay(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
+          print(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
+          print(f"{bcolors.TIP}💡 Say for example: 'The 10 minute one'.")
+          intent = Kinput("")
+
 def startTimer(seconds):
   message = buildDuration(seconds)
   kplay(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}", "success", True)
