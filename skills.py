@@ -1,8 +1,11 @@
 # Managing
+import datetime
 import os
 import sys
 import subprocess
 import queue
+import threading
+
 import requests
 import time     # Wait funs
 # Data
@@ -247,6 +250,17 @@ def actionChooser(prompt):
       else:
         print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.ENDC}")
         return False
+  elif ml_prediction == ["timer"]:
+    while True:
+      if not answer:
+        outcome = timeSkill(prompt)
+      else:
+        outcome = timeSkill(prompt)
+      if outcome == True:
+        return True
+      else:
+        print(f"DEBUG ! {bcolors.WARNING}Unknown error.{bcolors.ENDC}")
+        return False
   print(f"No behaviour found to '{ml_prediction}' prediction")
   return False
   # will add elif for every other skill
@@ -400,7 +414,6 @@ def appSkill(intent, prediction):
         return True
     return False
   raise ValueError(f"appSkill was called, but prediction isn't the in the handled list. \n\n Prediction: {prediction} \n with prompt: {intent}. Report as an issue on Github.")
-
 # Subfunction of appSkill - Opens passed app
 def openApplication(app, isWebApp):
   if not isWebApp:
@@ -532,3 +545,38 @@ def media_attributes(): # For future use
   out, err = proc.communicate()
   if proc.returncode == 0 and err == "":
     artist, title = out.rstrip('\n').split('\n', 1)
+
+
+def init_timeSkill():
+  pass
+def timeSkill(intent):
+  timemode = "timer"
+  unitCall = False
+  number = 0
+  setTime = 0
+  intent = intent.lower()
+  if timemode == "timer":
+    for word in intent.split().strip(",.?!"):
+      if unitCall:
+        if word == "hour" or word == "hours":
+          setTime = setTime + number * 3600
+        elif word == "minute" or word == "minutes":
+          setTime = setTime + number * 60
+        elif word == "second" or word == "seconds":
+          setTime = setTime + number
+        unitCall = False
+      if word.isdigit():
+        number = int(word)
+        unitCall = True
+    return startTimer(setTime)
+  elif timemode == "alarm":
+    return setAlarm(setTime)
+def startTimer(seconds):
+  threading.Timer(seconds, timerFinished, args=[seconds])
+  return True
+def timerFinished(seconds):
+  duration = str(datetime.timedelta(seconds=seconds))
+  kplay(f"Hello! Your timer of {duration} has ended", audio="startup", wait=True)
+  print(f"Hello! Your timer of {duration} has ended.")
+def setAlarm():
+  return True

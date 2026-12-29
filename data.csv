@@ -121,3 +121,43 @@ pause the music please,media_control
 skip to the next song please,media_control
 hey turn it down a bit,media_control
 turn the music up a bit,media_control
+set a timer,timer
+set a timer for five minutes,timer
+start a timer,timer
+start a ten minute timer,timer
+please set a timer for one hour,timer
+can you set a timer,timer
+could you start a timer for thirty seconds,timer
+I want to set a timer,timer
+I need a timer,timer
+create a new timer,timer
+put a timer on for two minutes,timer
+give me a fifteen minute timer,timer
+count down from ten minutes,timer
+start a countdown,timer
+start a countdown for three minutes,timer
+timer for twenty minutes,timer
+wake me up in an hour,timer
+let me know in five minutes,timer
+tell me when ten minutes have passed,timer
+alert me in half an hour,timer
+set an alarm,timer
+set an alarm for seven,timer
+set an alarm for tomorrow morning,timer
+please wake me up at eight,timer
+can you create an alarm,timer
+I need an alarm for six thirty,timer
+cancel the timer,timer
+stop the timer,timer
+delete the timer,timer
+please cancel my timer,timer
+cancel the alarm,timer
+turn off the alarm,timer
+remove my alarm,timer
+how much time is left on the timer,timer
+how long until the timer ends,timer
+check my timer,timer
+add five minutes to the timer,timer
+remind me in ten minutes,timer
+ring in fifteen minutes,timer
+I want to be woken up at nine,timer
