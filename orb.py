@@ -41,6 +41,7 @@ def openWindow():
 @app.route("/close")
 def closeWindow():
   bridge.closeRequested.emit()
+  time.sleep(1.5)
   return "", 200
 def runFlask():
   app.run(host="127.0.0.1", port=9002)
