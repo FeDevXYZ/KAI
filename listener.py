@@ -1,5 +1,6 @@
 import sys
 import multiprocessing
+from pathlib import Path
 if __name__ == '__main__':
   # Frozen build: RealtimeSTT starts worker processes with multiprocessing. Without this call each worker re-runs
   # this whole script (second Flask on port 9001, more listeners...) instead of doing its job. Must stay first.
@@ -31,18 +32,17 @@ def requestAudio():
 
 SAMPLE_RATE = 16000
 FRAME_SIZE = 1280
-WAKE_KEY = "hey_jarvis_v0.1"
+WAKE_KEY = "hey_kai"
 THRESHOLD = 0.5
 owwModel = ""
 micAnnounced = False
 # Open wake word and microphone
 import sounddevice as sd             # Microphone
-import openwakeword                  # Main lib
 from openwakeword.model import Model # ML model
 def owwInit():
   global owwModel
-  paths = [p for p in openwakeword.get_pretrained_model_paths() if "hey_jarvis" in p]
-  owwModel = Model(wakeword_model_paths=paths)
+  MODEL_PATH = str(Path(__file__).resolve().parent / "models" / "hey_kai.onnx")
+  owwModel = Model(wakeword_models=[MODEL_PATH], inference_framework="onnx")
 def owwListen():
   global audioRequested, micAnnounced
   with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=FRAME_SIZE, device="pipewire") as stream:
