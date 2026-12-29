@@ -239,9 +239,9 @@ def actionChooser(prompt):
   elif ml_prediction == ["media_control"]:
     while True:
       if not answer:
-        outcome = mediaSkill(prompt, ml_prediction)
+        outcome = mediaSkill(prompt)
       else:
-        outcome = mediaSkill(prompt, ml_prediction)
+        outcome = mediaSkill(prompt)
       if outcome == True:
         return True
       else:
@@ -440,7 +440,7 @@ def init_mediaSkill():
     raise ModuleNotFoundError(1, f"Service 'pactl' not found. Install it and retry. If issue persist, open an issue on Github")
   if ppactl and not pplayctl:
     raise ModuleNotFoundError(1, f"Service 'playerctl' not found. Install it and retry. If issue persist, open an issue on Github")
-def mediaSkill(intent, prediction):
+def mediaSkill(intent):
   scores = []
   play = ["play the music", "please play some music", "can you resume the song", "could you continue playing the music",
           "I want to resume the music", "unpause the song", "start playing the music"]
