@@ -606,10 +606,17 @@ def startTimer(seconds):
   message = buildDuration(seconds)
   kplay(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}", "success", True)
   print(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}")
-  threading.Timer(seconds, timerFinished, args=[seconds])
+  start = time.monotonic()
+  ID = len(timers)+1
+  timers.append({"ID": ID, "duration": seconds, "deadline": start+seconds})
+  threading.Timer(seconds, timerFinished, args=[seconds, ID])
   return True
-def timerFinished(seconds):
+def timerFinished(seconds, ID):
   message = buildDuration(seconds)
+  for i, id in enumerate(timers):
+    if ID == id:
+      timers.pop(i)
+      break
   kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
   print(f"Hello! Your timer of {message}has ended.")
 def setAlarm():
