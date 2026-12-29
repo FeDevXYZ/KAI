@@ -591,6 +591,14 @@ def timeSkill(intent):
               setTime = setTime + number
       if setTime is 0:
         intent = Kinput("For how much time?").lower()
+        cancelWords = ["cancel", "cancel it", "cancel that", "nevermind", "never mind",
+                       "stop", "abort", "quit", "exit", "forget it",
+                       "forget about it", "no thanks", "nothing", "leave it", "drop it",
+                       "dismiss", "skip", "go back", "don't do it", "not now"]
+        if fuzzMatch(intent, cancelWords)["sorted"][0]["score"] > 80:
+          print(f"{bcolors.WARNING}Cancelling operation.{bcolors.ENDC}")
+          kplay("Cancelling operation.")
+          return True
       else:
         break
     return startTimer(setTime)
