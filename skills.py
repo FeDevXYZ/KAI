@@ -575,8 +575,22 @@ def startTimer(seconds):
   threading.Timer(seconds, timerFinished, args=[seconds])
   return True
 def timerFinished(seconds):
-  duration = str(datetime.timedelta(seconds=seconds))
-  kplay(f"Hello! Your timer of {duration} has ended", audio="startup", wait=True)
-  print(f"Hello! Your timer of {duration} has ended.")
+  message = ""
+  raw_duration = str(datetime.timedelta(seconds=seconds))
+  hours = int(raw_duration.split(":")[0])
+  minutes = int(raw_duration.split(":")[1])
+  seconds = int(raw_duration.split(":")[2])
+  message = message+f"{hours} hour" if hours > 0 else message+""
+  if minutes > 0 and seconds > 0 and hours > 0:
+    message = message+", "
+  elif minutes > 0 and hours > 0:
+    message = message+" and "
+  else:
+    message = message+" "
+  message = message + f"{minutes} minute " if minutes > 0 else message + ""
+  message = message + "and " if seconds > 0 else message + ""
+  message = message + f"{seconds} seconds " if seconds > 0 else message + ""
+  kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
+  print(f"Hello! Your timer of {message}has ended.")
 def setAlarm():
   return True
