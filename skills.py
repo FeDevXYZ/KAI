@@ -550,37 +550,49 @@ def media_attributes(): # For future use
 def init_timeSkill():
   timers = []
 def timeSkill(intent):
+  timer = ["set a timer", "set a timer for five minutes", "start a timer", "start a ten minute timer",
+           "please set a timer for one hour", "can you set a timer", "could you start a timer for thirty seconds", "I want to set a timer",
+           "I need a timer", "create a new timer", "put a timer on for two minutes", "give me a fifteen minute timer",
+           "count down from ten minutes", "start a countdown", "start a countdown for three minutes",
+           "timer for twenty minutes", "wake me up in an hour", "let me know in five minutes", "tell me when ten minutes have passed",
+           "alert me in half an hour"
+  ]
   timemode = "timer"
   unitCall = False
   number = 0
   setTime = 0
   intent = intent.lower()
   if timemode == "timer":
-    for i, word in enumerate(intent.split()):
-      word = word.strip(",.?!")
-      if unitCall:
-        if word == "hour" or word == "hours":
-          setTime = setTime + number * 3600
-        elif word == "minute" or word == "minutes":
-          setTime = setTime + number * 60
-        elif word == "second" or word == "seconds":
-          setTime = setTime + number
-        unitCall = False
-      if word.isdigit():
-        number = int(word)
-        unitCall = True
-      for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
-        if word == x:
-          if intent.split()[i - 2].strip(",.?!") == "half":
-            number = 0.5
-          elif intent.split()[i-1].strip(",.?!") == "an":
-            number = 1
-          if x == "hour" or x == "hours":
+    while True:
+      for i, word in enumerate(intent.split()):
+        word = word.strip(",.?!")
+        if unitCall:
+          if word == "hour" or word == "hours":
             setTime = setTime + number * 3600
-          elif x == "minute" or x == "minutes":
+          elif word == "minute" or word == "minutes":
             setTime = setTime + number * 60
-          elif x == "second" or x == "seconds":
+          elif word == "second" or word == "seconds":
             setTime = setTime + number
+          unitCall = False
+        if word.isdigit():
+          number = int(word)
+          unitCall = True
+        for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
+          if word == x:
+            if intent.split()[i - 2].strip(",.?!") == "half":
+              number = 0.5
+            elif intent.split()[i-1].strip(",.?!") == "an":
+              number = 1
+            if x == "hour" or x == "hours":
+              setTime = setTime + number * 3600
+            elif x == "minute" or x == "minutes":
+              setTime = setTime + number * 60
+            elif x == "second" or x == "seconds":
+              setTime = setTime + number
+      if setTime is 0:
+        intent = Kinput("For how much time?").lower()
+      else:
+        break
     return startTimer(setTime)
   elif timemode == "alarm":
     return setAlarm(setTime)
