@@ -4,10 +4,16 @@ import time
 import socket
 from flask import Flask, render_template, request  # Web operations
 import os
-from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtCore import Qt, QUrl, pyqtSignal, QObject
 from PyQt6.QtGui import QColor
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication
+
+class Bridge(QObject):
+  openRequested = pyqtSignal()
+  closeRequested = pyqtSignal()
+
+bridge = Bridge()
 app = Flask(__name__)
 status = ""
 @app.route("/")
@@ -27,6 +33,14 @@ def getStatus():
 def removeStatus():
   global status
   status = "idle"
+  return "", 200
+@app.route("/open")
+def openWindow():
+  bridge.openRequested.emit()
+  return "", 200
+@app.route("/close")
+def closeWindow():
+  bridge.closeRequested.emit()
   return "", 200
 def runFlask():
   app.run(host="127.0.0.1", port=9002)
@@ -53,6 +67,8 @@ geo = orbapp.primaryScreen().availableGeometry()
 x = geo.left()
 y = geo.top() + geo.height() - orb.height()
 orb.move(x, y)
+bridge.openRequested.connect(orb.show)
+bridge.closeRequested.connect(orb.hide)
 if __name__ == "__main__":
   threading.Thread(target=runFlask, daemon=True).start()
   for _ in range(50):

@@ -2,7 +2,7 @@
 # Voice assistant for PCs
 # IMPORTS
 import pyfiglet # Text art
-from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages, cleanEnv
+from skills import bcolors, time, Kinput, kplay, indexApps, skillsInit, modelInit, pygameInit, actionChooser, saveMode, messages, cleanEnv, requests
 import os       # User id
 import sys      # System vars
 import termios  # Flush buffer
@@ -86,6 +86,7 @@ def called():
   global name, prompt, lock
   name = loadName()
   if not lock:
+    requests.get("http://127.0.0.1:9002/open")
     lock = True
     clear()
     print(bcolors.BOLD+bcolors.WARNING+pyfiglet.figlet_format("KAI", font="roman")+bcolors.ENDC)
@@ -126,7 +127,8 @@ def called():
     elif name is not None:
       termios.tcflush(sys.stdin, termios.TCIFLUSH)
       prompt = Kinput(f"{bcolors.WARNING}Hello {name}, what would you like to do today?{bcolors.ENDC}\n").replace("▒@sk", "").strip() # User sends here the intent
-    if actionChooser(prompt): lock = False; time.sleep(5); return True
+    if actionChooser(prompt): lock = False; requests.get("http://127.0.0.1:9002/close"); time.sleep(2); return True
+    requests.get("http://127.0.0.1:9002/close");
     lock = False
     return False
   else:
