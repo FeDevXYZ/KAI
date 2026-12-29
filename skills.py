@@ -555,7 +555,19 @@ def timeSkill(intent):
            "timer for twenty minutes", "wake me up in an hour", "let me know in five minutes", "tell me when ten minutes have passed",
            "alert me in half an hour"
   ]
-  timemode = "timer"
+  remove_timer = ["cancel the timer", "stop the timer", "delete the timer", "please cancel my timer"]
+  check_timer = ["how much time is left on the timer","how long until the timer ends", "check my timer"]
+  scores = []
+  scores.append({"action": "timer", "score": fuzzMatch(intent, timer, "complete")["sorted"][0]["score"]})
+  scores.append({"action": "remove_timer", "score": fuzzMatch(intent, remove_timer, "complete")["sorted"][0]["score"]})
+  scores.append({"action": "check_timer", "score": fuzzMatch(intent, check_timer, "complete")["sorted"][0]["score"]})
+  scores = sorted(scores, reverse=True ,key=lambda d: d['score'])
+  if scores[0]["action"] == "timer":
+    timemode = "timer"
+  elif scores[0]["action"] == "remove_timer":
+    timemode = "remove_timer"
+  elif scores[0]["action"] == "check_timer":
+    timemode = "check_timer"
   unitCall = False
   number = 0
   setTime = 0
