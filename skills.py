@@ -616,6 +616,8 @@ def timeSkill(intent):
   elif timemode == "remove_timer":
     message = ""
     if len(timers) == 1:
+      print(f"{bcolors.WARNING}Your {buildDuration(int(timers[0]["duration"]))} timer has been cancelled.{bcolors.ENDC}")
+      kplay(f"Your {buildDuration(int(timers[0]["duration"]))} timer has been cancelled")
       globals()[timers[0]["ID"]].cancel()
       timers.pop(0)
       return True
