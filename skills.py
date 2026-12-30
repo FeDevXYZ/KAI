@@ -587,19 +587,20 @@ def timeSkill(intent):
         if word.isdigit():
           number = int(word)
           unitCall = True
-        for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
-          if word == x:
-            if intent.split()[i - 2].strip(",.?!") == "half":
-              number = 0.5
-            elif intent.split()[i-1].strip(",.?!") == "an":
-              number = 1
-            if x == "hour" or x == "hours":
-              setTime = setTime + number * 3600
-            elif x == "minute" or x == "minutes":
-              setTime = setTime + number * 60
-            elif x == "second" or x == "seconds":
-              setTime = setTime + number
-      if setTime is 0:
+        if unitCall or intent.split()[i-1] in ["an", "a"]:
+          for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
+            if word == x:
+              if intent.split()[i - 2].strip(",.?!") == "half":
+                number = 0.5
+              elif intent.split()[i-1].strip(",.?!") == "an":
+                number = 1
+              if x == "hour" or x == "hours":
+                setTime = setTime + number * 3600
+              elif x == "minute" or x == "minutes":
+                setTime = setTime + number * 60
+              elif x == "second" or x == "seconds":
+                setTime = setTime + number
+      if setTime == 0:
         intent = Kinput("For how much time?").lower()
         cancelWords = ["cancel", "cancel it", "cancel that", "nevermind", "never mind",
                        "stop", "abort", "quit", "exit", "forget it",
@@ -615,6 +616,7 @@ def timeSkill(intent):
   elif timemode == "remove_timer":
     message = ""
     if len(timers) == 1:
+      globals()[timers[0]["ID"]].cancel()
       timers.pop(0)
       return True
     else:
@@ -624,29 +626,34 @@ def timeSkill(intent):
           if unitCall:
             if word == "hour" or word == "hours":
               setTime = setTime + number * 3600
+              unitCall = False
             elif word == "minute" or word == "minutes":
               setTime = setTime + number * 60
+              unitCall = False
             elif word == "second" or word == "seconds":
               setTime = setTime + number
+              unitCall = False
+          if unitCall or intent.split()[i-1] in ["an", "a"]:
+            for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
+              if word == x:
+                if intent.split()[i - 2].strip(",.?!") == "half":
+                  number = 0.5
+                elif intent.split()[i-1].strip(",.?!") == "an":
+                  number = 1
+                if x == "hour" or x == "hours":
+                  setTime = setTime + number * 3600
+                elif x == "minute" or x == "minutes":
+                  setTime = setTime + number * 60
+                elif x == "second" or x == "seconds":
+                  setTime = setTime + number
             unitCall = False
           if word.isdigit():
             number = int(word)
             unitCall = True
-          for x in ["hour", "hours", "minutes", "minute", "seconds", "second"]:
-            if word == x:
-              if intent.split()[i - 2].strip(",.?!") == "half":
-                number = 0.5
-              elif intent.split()[i-1].strip(",.?!") == "an":
-                number = 1
-              if x == "hour" or x == "hours":
-                setTime = setTime + number * 3600
-              elif x == "minute" or x == "minutes":
-                setTime = setTime + number * 60
-              elif x == "second" or x == "seconds":
-                setTime = setTime + number
         if setTime != 0:
           for i, t in enumerate(timers):
             if t["duration"] == setTime:
+              globals()[t["ID"]].cancel()
               timers.pop(i)
               return True
           print("I couldn't find a timer with that duration.")
@@ -663,10 +670,12 @@ def timeSkill(intent):
           number = 0
           unitCall = False
         else:
-          for t in timers:
-            message += f"A {buildDuration(t["duration"])} timer, with {buildDuration(max(0, t["deadline"]-time.monotonic()))} remaining."
-          kplay(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
-          print(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
+          message = ""
+          if len(timers) > 1:
+            for t in timers:
+              message += f"\nA {buildDuration(int(t["duration"]))} timer, with {buildDuration(max(0, int(t["deadline"]-time.monotonic())))} remaining."
+            print(f"{bcolors.WARNING}What timer do you want to cancel? You have {len(timers)} timers: {message}{bcolors.ENDC}")
+            kplay(f"What timer do you want to cancel? You have {len(timers)} timers: {message}")
           print(f"{bcolors.TIP}💡 Say for example: 'The 10 minute one'.")
           intent = Kinput("")
           setTime = 0
@@ -682,29 +691,39 @@ def timeSkill(intent):
             return True
   elif timemode == "check_timer":
     message = ""
-    for t in timers:
-      message += f"A {buildDuration(t["duration"])} timer, with {buildDuration(max(0, t["deadline"] - time.monotonic()))} remaining."
-    kplay(f"You have {len(timers)} timers: {message}")
-    print(f"You have {len(timers)} timers: {message}")
+    if len(timers) > 1:
+      for t in timers:
+        message += f"\nA {buildDuration(int(t["duration"]))} timer, with {buildDuration(max(0, int(t["deadline"]-time.monotonic())))} remaining. "
+      print(f"{bcolors.WARNING}You have {len(timers)} timers: {message}{bcolors.ENDC}")
+      kplay(f"You have {len(timers)} timers: {message}")
+    else:
+      message += f"a {buildDuration(int(timers[0]["duration"]))} timer, with {buildDuration(max(0, int(timers[0]["deadline"]-time.monotonic())))} remaining. "
+      print(f"{bcolors.WARNING}You have {message}{bcolors.ENDC}")
+      kplay(f"You have {message}")
     return True
 
 def startTimer(seconds):
   message = buildDuration(seconds)
-  kplay(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}", "success", True)
+  kplay(f"Setting a {message} timer.", "success", True)
   print(f"{bcolors.WARNING}Setting a {message} timer.{bcolors.ENDC}")
   start = time.monotonic()
-  ID = len(timers)+1
+  IDs = []
+  for timer in timers:
+    IDs.append(timer["ID"])
+  ID = max(IDs, default=0)+1
   timers.append({"ID": ID, "duration": seconds, "deadline": start+seconds})
-  threading.Timer(seconds, timerFinished, args=[seconds, ID])
+  globals()[ID] = threading.Timer(seconds, timerFinished, args=[seconds, ID])
+  globals()[ID].daemon = True
+  globals()[ID].start()
   return True
 def timerFinished(seconds, ID):
   message = buildDuration(seconds)
   for i, id in enumerate(timers):
-    if ID == id:
+    if ID == id["ID"]:
       timers.pop(i)
       break
   kplay(f"Hello! Your timer of {message}has ended", audio="startup", wait=True)
-  print(f"Hello! Your timer of {message}has ended.")
+  print(f"Hello! Your timer of {message} has ended.")
 def buildDuration(seconds):
   message = ""
   raw_duration = str(datetime.timedelta(seconds=seconds))
@@ -719,6 +738,6 @@ def buildDuration(seconds):
   else:
     message = message + " "
   message = message + f"{minutes} minute " if minutes > 0 else message + ""
-  message = message + "and " if seconds > 0 else message + ""
+  message = message + "and " if seconds > 0 and (minutes > 0 or hours > 0) else message + ""
   message = message + f"{seconds} seconds " if seconds > 0 else message + ""
-  return message
+  return message.strip()
